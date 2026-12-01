@@ -292,22 +292,30 @@ function Rules({ b }: { b: BasketInfo }) {
             third of the 0.30% fees.
           </p>
         </div>
-        <div className="card-flat stack-s">
-          <span className="eyebrow">Market-risk breaker</span>
-          <div className="row">
-            <BreakerBadge b={b} />
-            <span className="xsmall muted">
-              {b.breaker.lastBeat ? `last beat ${ago(b.breaker.lastBeat)}` : "never beaten"}
-              {b.breaker.tripped ? ` · ${b.breaker.counter}/8 healthy beats` : ""}
+        <div className={`card-flat ${styles.breaker}`}>
+          <div className={styles.breakerHead}>
+            <span className="eyebrow">Market-risk breaker</span>
+            <span className={styles.breakerState} data-tripped={b.breaker.tripped || undefined}>
+              {b.breaker.tripped ? "Buying paused" : "Armed"}
             </span>
           </div>
-          <ul style={{ listStyle: "none", padding: 0, margin: 0 }} className="xsmall stack-s">
+          <p className={styles.breakerSub}>
+            {b.breaker.lastBeat ? `Last check ${ago(b.breaker.lastBeat)}` : "Never triggered"}
+            {b.breaker.tripped ? `, ${b.breaker.counter} of 8 healthy checks` : ""}
+          </p>
+          <ul className={styles.checks}>
             {FACTS.map((f) => {
               const ok = ((facts >> f.bit) & 1) === 1;
               return (
-                <li key={f.bit} className="row" title={f.hint}>
-                  <span className={`check ${ok ? "ok" : "ko"}`}>{ok ? "✓" : "✕"}</span>
-                  {f.label}
+                <li key={f.bit} title={f.hint} data-ok={ok}>
+                  <span>{f.label}</span>
+                  <svg width="16" height="16" viewBox="0 0 16 16" fill="none" aria-label={ok ? "Passing" : "Failing"} role="img">
+                    {ok ? (
+                      <path d="M3.5 8.5l3 3 6-7" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" />
+                    ) : (
+                      <path d="M4.5 4.5l7 7M11.5 4.5l-7 7" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" />
+                    )}
+                  </svg>
                 </li>
               );
             })}

@@ -6,7 +6,7 @@
   display: grid; grid-template-columns: minmax(0, 1fr); justify-items: center; align-content: center;
   gap: clamp(20px, 2.2vw, 30px);
   padding: clamp(24px, 2.8vw, 38px);
-  border-radius: 14px; text-align: center;
+  border-radius: 28px; text-align: center;
   /* Stands in for the shader until it paints: the gold it settles on. */
   background: radial-gradient(100% 55% at 0 100%, #8f3a0c 0%, #a85e22 28%, #b8803c 48%, #c49a55 72%);
 }
@@ -25,7 +25,7 @@
 .chip {
   position: relative; display: grid; align-content: start; gap: 8px;
   height: 132px; padding: 14px 16px; text-align: left;
-  background: #5a220633; border: 1px solid #ffffff47; border-radius: 12px;
+  background: #5a220633; border: 1px solid #ffffff47; border-radius: 18px;
   -webkit-backdrop-filter: blur(10px); backdrop-filter: blur(10px);
   transition: background 0.12s var(--ease), border-color 0.12s var(--ease);
 }
@@ -39,34 +39,41 @@
 .nav { color: #fff; font-size: 20px; font-weight: 650; letter-spacing: -0.01em; }
 .change { color: #ffffffd6; font-size: 12.5px; font-weight: 650; }
 .meta { color: #ffffffc4; font-size: 11.5px; }
-.chipSkeleton { height: 132px; background: #5a22061f; border: 1px solid #ffffff2e; border-radius: 12px; }
+.chipSkeleton { height: 132px; background: #5a22061f; border: 1px solid #ffffff2e; border-radius: 18px; }
 @media (max-width: 900px) { .row { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
 /* On phones the hero keeps the pitch and its two actions: the full grid sits right below. */
 @media (max-width: 640px) { .slot { display: none; } }
 
-.facts { margin-top: 16px; }
-.facts :global(.tag) { font-size: 10.5px; }
 
-.section { border-top: 1px solid var(--rule); margin-top: 48px; padding-top: 28px; }
+.section { border-top: 1px solid var(--hair); margin-top: 48px; padding-top: 28px; }
 .sectionHeader { display: flex; justify-content: space-between; align-items: baseline; flex-wrap: wrap; gap: 8px 20px; margin-bottom: 18px; }
 .sectionHeader p { color: var(--ink-3); font-size: 13px; max-width: 70ch; }
 .grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; }
 @media (max-width: 900px) { .grid { grid-template-columns: minmax(0, 1fr); } }
 .empty { color: var(--ink-3); }
 
-.how { display: grid; grid-template-columns: minmax(0, 0.8fr) minmax(0, 1.2fr); gap: 32px; }
+.how { display: grid; grid-template-columns: minmax(0, 1fr); gap: 24px; }
 .how h2 { margin-top: 0; }
-.how > div > p { margin-top: 10px; }
-.steps { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: 1fr 1fr; gap: 16px; counter-reset: s; }
-.steps li { counter-increment: s; background: var(--card); border: 1px solid var(--rule); border-radius: 14px; padding: 16px 18px; }
+.how > div > p { margin-top: 10px; max-width: none; }
+.steps { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 16px; counter-reset: s; }
+.steps li { counter-increment: s; background: var(--box); border: 0; border-radius: 28px; padding: 24px 26px; }
 .steps li::before { content: counter(s, decimal-leading-zero); display: block; margin-bottom: 10px; font-size: 11.5px; font-weight: 600; letter-spacing: var(--tracking-label); color: var(--muted); }
 .steps strong { display: block; font-size: 15px; font-weight: 650; margin-bottom: 4px; letter-spacing: -0.01em; }
 .steps p { font-size: 13px; color: var(--ink-3); line-height: 1.55; }
-@media (max-width: 860px) {
-  .how, .steps { grid-template-columns: 1fr; }
+@media (max-width: 1080px) {
+  .steps { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 }
-/* the market cell: the session badge with its countdown, wrapping under the label on a phone */
-.facts :global(.stat:last-child .v) { overflow: visible; }
-@media (max-width: 760px) {
-  .facts :global(.stat:first-child), .facts :global(.stat:last-child) { grid-column: 1 / -1; }
+@media (max-width: 640px) {
+  .steps { grid-template-columns: 1fr; }
 }
+
+/* ---- redesign: the facts as small pills under the hero, Sky style in the Darwin gold ---------- */
+.facts { list-style: none; margin: 20px 0 0; padding: 0; display: flex; flex-wrap: wrap; justify-content: center; gap: 10px; }
+.fact {
+  display: inline-flex; align-items: center; gap: 9px;
+  height: 40px; padding: 0 16px 0 10px; border-radius: 999px;
+  background: #f4ead6; border: 1px solid rgba(169, 129, 63, 0.16);
+  font-size: 14px; font-weight: 400; letter-spacing: -0.01em; color: var(--ink-2); white-space: nowrap;
+}
+.fact strong { font-weight: 600; color: var(--ink); }
+.factIcon { flex: none; filter: drop-shadow(0 1px 1.5px rgba(74, 58, 30, 0.28)); }

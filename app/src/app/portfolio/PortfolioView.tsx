@@ -35,7 +35,7 @@ function Inner() {
         <p className="muted" style={{ marginTop: 10 }}>
           Your baskets, their value at Chainlink prices, and every trade with its circuit proof.
         </p>
-        <button className="nav-connect" onClick={() => w.setPickerOpen(true)} style={{ marginTop: 22, height: 44, padding: "0 24px", fontSize: 15 }}>
+        <button className="btn btn-l" onClick={() => w.setPickerOpen(true)} style={{ marginTop: 22 }}>
           Connect wallet
         </button>
       </div>

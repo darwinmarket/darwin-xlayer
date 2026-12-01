@@ -3,7 +3,7 @@
 .assets { display: grid; grid-template-columns: repeat(auto-fill, minmax(190px, 1fr)); gap: 8px; }
 .asset {
   display: flex; align-items: center; gap: 10px; text-align: left;
-  padding: 10px 12px; border-radius: var(--r-m); border: 1px solid var(--rule); background: #fff;
+  padding: 10px 12px; border-radius: 16px; border: 1px solid var(--gold-line); background: rgba(255, 255, 255, 0.7);
   transition: border-color 0.15s, background 0.15s, box-shadow 0.15s;
 }
 .asset:hover:not(:disabled) { border-color: rgba(25, 25, 24, 0.25); }
