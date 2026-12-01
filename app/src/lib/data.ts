@@ -110,6 +110,8 @@ export type BasketInfo = {
   supply: bigint;
   nav: bigint;
   navUsd: number;
+  /** Everything bought and sold through the router, in USD. */
+  volumeUsd: number;
   /** USD per share (18-decimal shares). */
   navPerShare: number;
   band: number;
@@ -164,6 +166,7 @@ export async function loadBasket(address: Address, markets: Markets): Promise<Ba
       { ...g, functionName: "buyOpen", args: [address] },
       { address: d.studio, abi: darwinStudioAbi, functionName: "isBasket", args: [address] },
       { address: d.router, abi: darwinRouterAbi, functionName: "closedHolding", args: [address] },
+      { address: d.router, abi: darwinRouterAbi, functionName: "recentOfBasket", args: [address, 5000n] },
     ],
   });
   const ok = <T,>(x: { status: string; result?: unknown }, fallback: T): T => (x.status === "success" ? (x.result as T) : fallback);
@@ -177,6 +180,9 @@ export async function loadBasket(address: Address, markets: Markets): Promise<Ba
       { address: d.guard, abi: darwinGuardAbi, functionName: "eligible", args: [c] } as const,
     ]),
   });
+  // traded volume: what every buy paid and every sell received, in stablecoins (6 decimals, ~$1)
+  const recent = ok<readonly [readonly { amount: bigint }[], readonly bigint[]]>(r[17], [[], []]);
+  const volumeUsd = recent[0].reduce((s, t) => s + Number(t.amount) / 1e6, 0);
   const nav = ok<bigint>(r[3], 0n);
   const navUsd = Number(nav) / 1e18;
   const supply = ok<bigint>(r[2], 0n);
@@ -206,6 +212,7 @@ export async function loadBasket(address: Address, markets: Markets): Promise<Ba
     supply,
     nav,
     navUsd,
+    volumeUsd,
     navPerShare: supply > 0n ? navUsd / (Number(supply) / 1e18) : 1,
     band: Number(band),
     creator: ok(r[7], "0x0000000000000000000000000000000000000000"),
