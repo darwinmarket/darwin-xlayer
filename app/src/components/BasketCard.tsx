@@ -60,7 +60,7 @@ export function BasketCard({ b, chainTime }: { b: BasketInfo; chainTime: number 
 
       <footer className={styles.foot}>
         <span className={styles.badges}>
-          {b.hasStocks && <SessionBadge chainTime={chainTime} compact />}
+          <SessionBadge label={b.hasStocks ? "Stocks" : "Crypto"} />
           <BreakerBadge b={b} />
         </span>
         <span>

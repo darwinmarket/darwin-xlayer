@@ -81,7 +81,7 @@ function Header({ b, chainTime }: { b: BasketInfo; chainTime: number }) {
       <div className={styles.badges}>
         <KindTag kind={b.kind} />
         <OriginTag b={b} />
-        {b.hasStocks && <SessionBadge chainTime={chainTime} />}
+        <SessionBadge label={b.hasStocks ? "Stocks" : "Crypto"} />
         <BreakerBadge b={b} />
       </div>
     </>
