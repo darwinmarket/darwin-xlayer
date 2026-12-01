@@ -21,7 +21,7 @@ export function WalletButton() {
 
   if (!w.account) {
     return (
-      <button className="btn btn-s" onClick={() => w.setPickerOpen(true)} data-testid="connect">
+      <button className="nav-connect" onClick={() => w.setPickerOpen(true)} data-testid="connect">
         {w.connecting ? <span className="spin" /> : null}
         Connect wallet
       </button>
@@ -31,35 +31,28 @@ export function WalletButton() {
   return (
     <div ref={ref} style={{ position: "relative" }}>
       {wrong ? (
-        <button className="btn btn-s btn-gold" onClick={() => w.ensureChain().catch(() => {})}>
+        <button className="nav-connect" onClick={() => w.ensureChain().catch(() => {})}>
           Switch to X Layer
         </button>
       ) : (
-        <button className="btn btn-ghost btn-s" onClick={() => setMenu((v) => !v)} data-testid="account">
+        <button className="nav-pill" onClick={() => setMenu((v) => !v)} data-testid="account">
           {w.active?.info.icon ? (
             // eslint-disable-next-line @next/next/no-img-element -- wallet icons are data URIs
             <img src={w.active.info.icon} alt="" width={16} height={16} style={{ borderRadius: 4 }} />
           ) : (
-            <span className="dot" style={{ color: "var(--pos)" }} />
+            <span className="dot" style={{ color: "#7fd3a6" }} />
           )}
-          <span className="mono">{short(w.account)}</span>
+          <span>{short(w.account)}</span>
         </button>
       )}
       {menu && (
-        <div
-          className="card"
-          style={{ position: "absolute", right: 0, top: 40, width: 240, padding: 10, zIndex: 60 }}
-          role="menu"
-        >
-          <div className="xsmall muted" style={{ padding: "4px 6px" }}>
-            {w.active?.info.name}
-          </div>
-          <Link className="wallet-row" style={{ border: 0 }} href="/portfolio" role="menuitem" onClick={() => setMenu(false)}>
+        <div className="nav-menu" role="menu">
+          <div className="nav-menu-head">{w.active?.info.name}</div>
+          <Link className="nav-menu-item" href="/portfolio" role="menuitem" onClick={() => setMenu(false)}>
             Portfolio
           </Link>
           <button
-            className="wallet-row"
-            style={{ border: 0 }}
+            className="nav-menu-item"
             role="menuitem"
             onClick={() => {
               navigator.clipboard?.writeText(w.account!).catch(() => {});
@@ -69,8 +62,7 @@ export function WalletButton() {
             Copy address
           </button>
           <button
-            className="wallet-row"
-            style={{ border: 0, color: "var(--neg)" }}
+            className="nav-menu-item danger"
             role="menuitem"
             onClick={() => {
               w.disconnect();
