@@ -3,10 +3,6 @@
 .inner { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px; }
 .brand { display: flex; align-items: center; gap: 10px; color: #fff; flex: none; }
 .logo { height: 22px; width: auto; display: block; }
-.chain {
-  font-size: 11px; font-weight: 600; letter-spacing: var(--tracking-label); text-transform: uppercase;
-  color: #fdf8ed; background: rgba(20, 18, 16, 0.28); border-radius: 999px; padding: 3px 9px; white-space: nowrap;
-}
 .nav {
   display: flex; align-items: center; gap: 4px;
   height: 47px; padding: 0 3.5px; margin: 0 auto -3px 40px;
@@ -31,8 +27,7 @@
   .nav { order: 3; width: 100%; margin: 4px 0 0; justify-content: space-between; }
   .nav a { flex: 1; padding: 0 8px; }
   .net { display: none; }
-  .chain { display: none; }
-}
+  }
 
 /* Contract addresses: a quiet footer at the bottom of the cream panel. */
 .footer { border-top: 1px solid var(--rule); padding: 24px 0 28px; margin-top: 24px; }
