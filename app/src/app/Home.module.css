@@ -65,3 +65,8 @@
 @media (max-width: 860px) {
   .how, .steps { grid-template-columns: 1fr; }
 }
+/* the market cell: the session badge with its countdown, wrapping under the label on a phone */
+.facts :global(.stat:last-child .v) { overflow: visible; }
+@media (max-width: 760px) {
+  .facts :global(.stat:first-child), .facts :global(.stat:last-child) { grid-column: 1 / -1; }
+}
