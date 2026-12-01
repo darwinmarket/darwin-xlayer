@@ -1,5 +1,6 @@
 "use client";
 
+import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
 import { xLayer } from "@/lib/deployment";
 import { short } from "@/lib/format";
@@ -53,9 +54,9 @@ export function WalletButton() {
           <div className="xsmall muted" style={{ padding: "4px 6px" }}>
             {w.active?.info.name}
           </div>
-          <a className="wallet-row" style={{ border: 0 }} href="/portfolio" role="menuitem">
+          <Link className="wallet-row" style={{ border: 0 }} href="/portfolio" role="menuitem" onClick={() => setMenu(false)}>
             Portfolio
-          </a>
+          </Link>
           <button
             className="wallet-row"
             style={{ border: 0 }}
