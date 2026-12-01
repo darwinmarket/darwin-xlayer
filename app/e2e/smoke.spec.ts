@@ -5,7 +5,7 @@ const USDG = "0x4ae46a509F6b1D9056937BA4500cb143933D2dc8" as const;
 const USDC = "0xB6CEceAB302E2E4948951eE7843FC24E92933061" as const;
 
 async function openBasket(page: Page, name: RegExp) {
-  await page.goto("/");
+  await page.goto("./");
   const card = page.getByTestId("basket-card").filter({ hasText: name }).first();
   await expect(card).toBeVisible();
   await card.click();
@@ -14,7 +14,7 @@ async function openBasket(page: Page, name: RegExp) {
 
 test.describe("read only", () => {
   test("home lists the stock and crypto baskets with NAV, TVL and status", async ({ page }) => {
-    await page.goto("/");
+    await page.goto("./");
     await expect(page.getByRole("heading", { name: /tokenized stocks/i }).first()).toBeVisible();
     await expect(page.getByRole("heading", { name: "Tokenized stock baskets" })).toBeVisible();
     // a cold fork fetches every slot from X Layer on first read: allow it time
@@ -34,7 +34,7 @@ test.describe("read only", () => {
   });
 
   test("circuits page: on-chain policy circuit equals circuits/src and agrees with the browser", async ({ page }) => {
-    await page.goto("/circuits");
+    await page.goto("circuits");
     await expect(page.getByTestId("circuit-card")).toHaveCount(2);
     await expect(page.getByText("byte for byte").first()).toBeVisible();
     await expect(page.getByTestId("policy-match")).toHaveText("Browser and chain agree.");
@@ -47,7 +47,7 @@ test.describe("read only", () => {
   });
 
   test("studio builds a methodology circuit live", async ({ page }) => {
-    await page.goto("/studio");
+    await page.goto("studio");
     await page.getByTestId("asset-wNVDAx").click();
     await page.getByTestId("asset-xBTC").click();
     await expect(page.getByTestId("weight-sum")).toContainText("100");
@@ -81,7 +81,7 @@ test.describe("with a wallet", () => {
     expect(await page.getByTestId("leg").count()).toBeGreaterThanOrEqual(3);
     await expect(page.getByTestId("leg-match").first()).toContainText("Match");
 
-    await page.goto("/portfolio");
+    await page.goto("portfolio");
     await expect(page.getByTestId("positions")).toContainText("Blue Chip");
 
     // sell half of it back to USDG
@@ -155,7 +155,7 @@ test.describe("with a wallet", () => {
     const seed = `darwin-e2e-studio-${Date.now()}`;
     await fund(testAccount(seed).address);
     await injectWallet(page, seed);
-    await page.goto("/studio");
+    await page.goto("studio");
     await page.getByTestId("connect").first().click();
     await page.getByTestId("wallet-market.darwin.test").click();
     await page.getByTestId("asset-wSPYx").click();
