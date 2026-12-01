@@ -3,7 +3,8 @@
 import Link from "next/link";
 import type { BasketInfo } from "@/lib/data";
 import { usd } from "@/lib/format";
-import { BreakerBadge, KindTag, OriginTag, SessionBadge } from "./Status";
+import { BreakerBadge, SessionBadge } from "./Status";
+import { Treemap } from "./Treemap";
 import { AssetLogo, LogoStack, Skeleton } from "./ui";
 import styles from "./BasketCard.module.css";
 
@@ -26,62 +27,68 @@ export function AllocationBar({ b, height = 10 }: { b: BasketInfo; height?: numb
 
 export function BasketCard({ b, chainTime }: { b: BasketInfo; chainTime: number }) {
   const ws = displayWeights(b).sort((x, y) => y.shown - x.shown);
+  const items = ws.map((h) => ({ id: h.coin, meta: h.meta, weight: h.shown }));
   return (
     <Link href={`/basket/${b.address}`} className={styles.card} data-testid="basket-card" aria-label={`Open ${b.name} (${b.symbol})`}>
-      <div className={styles.head}>
+      <header className={styles.head}>
         <LogoStack metas={ws.map((h) => h.meta)} size={30} max={4} />
-        <div className={styles.name}>
+        <span className={styles.name}>
           <strong>{b.name}</strong>
-          <span className="mono xsmall muted">{b.symbol}</span>
-        </div>
-        <KindTag kind={b.kind} />
-        <OriginTag b={b} />
-      </div>
-
-      <AllocationBar b={b} />
-      <ul className={styles.legs}>
-        {ws.slice(0, 5).map((h) => (
-          <li key={h.coin}>
-            <AssetLogo meta={h.meta} size={16} />
-            <span className={styles.ticker}>{h.meta.ticker}</span>
-            <span className="num muted">{(h.shown * 100).toFixed(h.shown * 100 >= 10 ? 0 : 1)}%</span>
-          </li>
-        ))}
-        {ws.length > 5 && <li className="muted">+{ws.length - 5} more</li>}
-      </ul>
-
-      <div className={styles.figures}>
-        <div>
-          <span className="label">NAV / share</span>
+          <small>
+            {b.symbol} · {KIND[b.kind]} · {b.official ? "Darwin" : `Community · ${b.creator.slice(0, 6)}…${b.creator.slice(-4)}`}
+          </small>
+        </span>
+        <span className={styles.value}>
           <strong className="num">{b.supply > 0n ? usd(b.navPerShare) : "—"}</strong>
-        </div>
-        <div>
-          <span className="label">TVL</span>
-          <strong className="num">{usd(b.navUsd, { compact: true })}</strong>
-        </div>
+          <small>NAV per share</small>
+        </span>
+      </header>
+
+      <div className={styles.body}>
+        <Treemap items={items} compact className={styles.treemap} />
+        <ul className={styles.legs}>
+          {ws.slice(0, 5).map((h) => (
+            <li key={h.coin}>
+              <AssetLogo meta={h.meta} size={18} />
+              <span className={styles.ticker}>{h.meta.ticker}</span>
+              <span className={styles.weight}>{(h.shown * 100).toFixed(h.shown * 100 >= 10 ? 0 : 1)}%</span>
+            </li>
+          ))}
+          {ws.length > 5 && <li className={styles.more}>+{ws.length - 5} more</li>}
+        </ul>
       </div>
 
-      <div className={styles.foot}>
-        {b.hasStocks && <SessionBadge chainTime={chainTime} compact />}
-        <BreakerBadge b={b} />
-      </div>
+      <footer className={styles.foot}>
+        <span className={styles.badges}>
+          {b.hasStocks && <SessionBadge chainTime={chainTime} compact />}
+          <BreakerBadge b={b} />
+        </span>
+        <span>
+          TVL <strong className="num" style={{ color: "var(--ink)" }}>{usd(b.navUsd, { compact: true })}</strong> · {b.holdings.length} assets
+        </span>
+      </footer>
     </Link>
   );
 }
+
+const KIND: Record<BasketInfo["kind"], string> = { stocks: "Stocks", crypto: "Crypto", mixed: "Stocks + crypto" };
 
 export function BasketCardSkeleton() {
   return (
     <div className={styles.card} aria-hidden>
       <div className={styles.head}>
-        <Skeleton w={90} h={30} r={999} />
+        <Skeleton w={80} h={30} r={999} />
         <div className={styles.name} style={{ gap: 6 }}>
           <Skeleton w={140} h={16} />
           <Skeleton w={60} h={12} />
         </div>
+        <Skeleton w={70} h={26} />
       </div>
-      <Skeleton h={10} r={999} />
-      <Skeleton h={44} />
-      <Skeleton h={40} />
+      <div className={styles.body}>
+        <Skeleton h={150} />
+        <Skeleton h={150} />
+      </div>
+      <Skeleton h={20} />
     </div>
   );
 }
