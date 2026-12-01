@@ -6,14 +6,23 @@ import { DEPLOYMENT, DEPLOYMENT_NAME } from "@/lib/deployment";
 import { asset } from "@/lib/basePath";
 import { errorText } from "@/lib/format";
 
+/** Local logos first; a stock without one gets its logo from the same CDN production uses; then a monogram. */
+function logoSources(meta: AssetMeta): string[] {
+  const out: string[] = [];
+  if (meta.logo) out.push(asset(`/logos/${meta.logo}`));
+  if (meta.kind === "stock") out.push(`https://assets.parqet.com/logos/symbol/${encodeURIComponent(meta.ticker)}?format=png&size=100`);
+  return out;
+}
+
 export const AssetLogo = memo(function AssetLogo({ meta, size = 24 }: { meta: AssetMeta; size?: number }) {
-  const [failed, setFailed] = useState(false);
+  const sources = logoSources(meta);
+  const [failed, setFailed] = useState(0);
   const style: CSSProperties = { width: size, height: size };
-  if (meta.logo && !failed) {
+  if (failed < sources.length) {
     return (
       <span className="logo" style={style} title={meta.name}>
-        {/* eslint-disable-next-line @next/next/no-img-element -- tiny local logos */}
-        <img src={asset(`/logos/${meta.logo}`)} alt="" width={size} height={size} onError={() => setFailed(true)} />
+        {/* eslint-disable-next-line @next/next/no-img-element -- tiny logos */}
+        <img src={sources[failed]} alt="" width={size} height={size} onError={() => setFailed((n) => n + 1)} />
       </span>
     );
   }
