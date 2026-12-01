@@ -29,3 +29,7 @@ a.card:hover { border-color: var(--rule-hover); box-shadow: var(--shadow-card); 
   .body { grid-template-columns: minmax(0, 1fr); }
   .treemap { min-height: 120px; }
 }
+@media (max-width: 620px) {
+  .name strong { white-space: normal; line-height: 1.2; }
+  .value strong { font-size: 19px; }
+}
