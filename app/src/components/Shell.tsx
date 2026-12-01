@@ -23,7 +23,6 @@ export function Header() {
       <div className={styles.inner}>
         <Link href="/" className={styles.brand} aria-label="Darwin on X Layer, all baskets">
           <LogoFull className={styles.logo} />
-          <span className={styles.chain}>X Layer</span>
         </Link>
         <nav className={styles.nav} aria-label="Main">
           {LINKS.map((l) => (
