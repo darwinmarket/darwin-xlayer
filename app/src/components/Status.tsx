@@ -26,10 +26,14 @@ export function SessionBadge({ chainTime, compact = false }: { chainTime: number
   const open = usOpen(t);
   const left = nextChange(t) - t;
   return (
-    <span className={`tag ${open ? "tag-pos" : "tag-warn"}`} title={`Next change ${utcMoment(nextChange(t))}`} data-testid="session">
-      <span className={`dot${open ? " dot-live" : ""}`} />
-      {open ? "US stocks open" : "US closed · pool pricing"}
-      {!compact && <span style={{ fontWeight: 500, textTransform: "none", letterSpacing: 0 }}>· {open ? "closes" : "opens"} in {countdown(left)}</span>}
+    <span
+      className="tag tag-pos"
+      title={`Stocks trade around the clock. Weekdays: Chainlink prices. Weekends: each stock's own Uniswap price. Next switch ${utcMoment(nextChange(t))}`}
+      data-testid="session"
+    >
+      <span className="dot dot-live" />
+      {open ? "Stocks 24/7 · Chainlink" : "Stocks 24/7 · pool prices"}
+      {!compact && <span style={{ fontWeight: 500, textTransform: "none", letterSpacing: 0 }}>· {open ? "pool prices" : "Chainlink"} in {countdown(left)}</span>}
     </span>
   );
 }
