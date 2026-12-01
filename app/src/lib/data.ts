@@ -136,7 +136,8 @@ export type BasketInfo = {
 export async function loadBasketAddresses(): Promise<Address[]> {
   const d = D();
   const list = await publicClient.readContract({ address: d.studio, abi: darwinStudioAbi, functionName: "allBaskets" });
-  return [...list];
+  const hidden = new Set(d.hidden.map((a) => a.toLowerCase()));
+  return list.filter((a) => !hidden.has(a.toLowerCase()));
 }
 
 export async function loadBasket(address: Address, markets: Markets): Promise<BasketInfo> {

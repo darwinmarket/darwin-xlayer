@@ -21,6 +21,8 @@ export type Deployment = {
   router: Address;
   studio: Address;
   treasury?: Address;
+  /** Baskets launched but not shown. */
+  hidden: Address[];
 };
 
 /** null when the selected deployment has not been synced into the app yet. */
@@ -37,6 +39,7 @@ export const DEPLOYMENT: Deployment | null = file
       router: file.router,
       studio: file.studio,
       treasury: file.treasury,
+      hidden: file.hidden ?? [],
     }
   : null;
 
