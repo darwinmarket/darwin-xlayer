@@ -21,7 +21,7 @@ test.describe("read only", () => {
     await expect(page.getByTestId("basket-card").first()).toBeVisible({ timeout: 90_000 });
     expect(await page.getByTestId("basket-card").count()).toBeGreaterThanOrEqual(1);
     await expect(page.getByTestId("session").first()).toContainText(/24\/7/);
-    await expect(page.getByTestId("breaker")).toHaveCount(0); // healthy breakers show nothing
+    await expect(page.getByTestId("breaker").first()).toContainText(/Breaker armed/);
   });
 
   test("basket page shows composition against targets and a trade panel", async ({ page }) => {
