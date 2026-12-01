@@ -3,7 +3,7 @@
 import Link from "next/link";
 import type { BasketInfo } from "@/lib/data";
 import { usd } from "@/lib/format";
-import { BreakerBadge, SessionBadge } from "./Status";
+import { BreakerBadge } from "./Status";
 import { Treemap } from "./Treemap";
 import { AssetLogo, LogoStack, Skeleton } from "./ui";
 import styles from "./BasketCard.module.css";
@@ -60,11 +60,10 @@ export function BasketCard({ b, chainTime }: { b: BasketInfo; chainTime: number 
 
       <footer className={styles.foot}>
         <span className={styles.badges}>
-          <SessionBadge label={b.hasStocks ? "Stocks" : "Crypto"} />
           <BreakerBadge b={b} />
         </span>
         <span>
-          TVL <strong className="num" style={{ color: "var(--ink)" }}>{usd(b.navUsd, { compact: true })}</strong> · {b.holdings.length} assets
+          Volume <strong className="num" style={{ color: "var(--ink)" }}>{usd(b.volumeUsd, { compact: true })}</strong> · {b.holdings.length} assets
         </span>
       </footer>
     </Link>

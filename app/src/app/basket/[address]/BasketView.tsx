@@ -5,7 +5,8 @@ import { useState } from "react";
 import { formatUnits, isAddress, type Address } from "viem";
 import { AllocationBar } from "@/components/BasketCard";
 import styles from "./BasketView.module.css";
-import { BreakerBadge, KindTag, OriginTag, SessionBadge } from "@/components/Status";
+import { BreakerBadge } from "@/components/Status";
+import { usOpen } from "@/lib/session";
 import { TradePanel } from "@/components/TradePanel";
 import { Treemap } from "@/components/Treemap";
 import { AssetLogo, ErrorBox, LogoStack, RequireDeployment, Skeleton } from "@/components/ui";
@@ -75,14 +76,12 @@ function Header({ b, chainTime }: { b: BasketInfo; chainTime: number }) {
         </div>
         <div className={styles.quote}>
           <strong className={`${styles.quoteValue} num`}>{b.supply > 0n ? usd(b.navPerShare) : "—"}</strong>
-          <span className={styles.quoteMeta}>NAV per share · TVL {usd(b.navUsd, { compact: true })}</span>
+          <span className={styles.quoteMeta}>NAV per share · Volume {usd(b.volumeUsd, { compact: true })}</span>
         </div>
       </div>
       <div className={styles.badges}>
-        <KindTag kind={b.kind} />
-        <OriginTag b={b} />
-        <SessionBadge label={b.hasStocks ? "Stocks" : "Crypto"} />
         <BreakerBadge b={b} />
+        <span hidden data-testid="session" data-us-session={usOpen(chainTime) ? "open" : "closed"} />
       </div>
     </>
   );
