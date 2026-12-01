@@ -35,12 +35,21 @@ export function SessionBadge({ label = "Open" }: { chainTime?: number | undefine
   );
 }
 
-/** Nothing while the market-risk breaker is healthy; a plain warning while it keeps buying closed. */
+/** The basket's market-risk breaker: armed (watching, buys open) or tripped (buying paused). */
 export function BreakerBadge({ b }: { b: BasketInfo }) {
-  if (!b.breaker.tripped && !b.preview?.tripped) return null;
+  if (b.breaker.tripped || b.preview?.tripped)
+    return (
+      <span className="tag tag-neg" title="The market-risk circuit paused buying; selling and redeeming stay open" data-testid="breaker">
+        <span className="dot" /> Buying paused
+      </span>
+    );
   return (
-    <span className="tag tag-neg" title="The market-risk circuit paused buying; selling and redeeming stay open" data-testid="breaker">
-      Buying paused
+    <span
+      className="tag tag-pos"
+      title="A TapeOut circuit watches prices, the sequencer, the USDG peg and the pools; if anything goes wrong it pauses buying"
+      data-testid="breaker"
+    >
+      <span className="dot dot-live" /> Breaker armed
     </span>
   );
 }
