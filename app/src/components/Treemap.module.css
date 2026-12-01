@@ -1,0 +1,26 @@
+/* The production composition treemap: brand-tinted tiles sized by weight. */
+.root {
+  position: relative; overflow: hidden; width: 100%; min-height: 150px;
+  border: 1px solid var(--rule); border-radius: var(--r-l); background: var(--rule-2);
+}
+.tile { position: absolute; overflow: hidden; min-width: 0; container-type: size; }
+.inner {
+  position: relative; width: 100%; height: 100%; overflow: hidden;
+  display: flex; flex-direction: column; justify-content: flex-end; gap: 3px;
+  padding: clamp(8px, 1.2vw, 14px);
+  color: var(--tile-ink); background: var(--tile-color);
+  box-shadow: inset 0 0 0 1px #19191812;
+}
+.logo { position: absolute; top: 10px; left: 10px; display: none; }
+.symbol { display: none; max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: clamp(8px, min(16cqw, 16cqh), 15px); font-weight: 700; line-height: 1.1; }
+.value { display: none; max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; opacity: 0.88; font-size: clamp(8px, min(14cqw, 14cqh), 13px); font-weight: 650; line-height: 1; }
+.compact .inner { padding: 7px 8px; }
+.compact .logo { top: 6px; left: 7px; }
+.compact .symbol { font-size: clamp(8px, min(15cqw, 18cqh), 11px); }
+.compact .value { font-size: clamp(8px, min(14cqw, 16cqh), 10px); }
+@container (max-width: 72px) { .inner { padding: 4px; } }
+@container (max-height: 72px) { .inner { padding: 4px; } }
+@container (min-width: 28px) and (min-height: 22px) { .symbol { display: block; } }
+@container (min-width: 43px) and (min-height: 40px) { .value { display: block; } }
+@container (min-width: 30px) and (min-height: 108px) { .logo { display: block; } }
+@container (min-width: 30px) and (min-height: 68px) { .compact .logo { display: block; } }
