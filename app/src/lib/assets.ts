@@ -24,13 +24,13 @@ const A = (symbol: string, ticker: string, name: string, kind: AssetKind, color:
 
 const LIST: AssetMeta[] = [
   A("USDG", "USDG", "Global Dollar (Paxos)", "stable", "#1f6f5c", "USDG.png"),
-  A("USD₮0", "USDT0", "Tether USD₮0", "stable", "#26a17b"),
-  A("USDT0", "USDT0", "Tether USD₮0", "stable", "#26a17b"),
+  A("USD₮0", "USDT0", "Tether USD₮0", "stable", "#26a17b", "USDT0.jpg"),
+  A("USDT0", "USDT0", "Tether USD₮0", "stable", "#26a17b", "USDT0.jpg"),
   A("USDC", "USDC", "USD Coin", "stable", "#2775ca", "USDC.svg"),
   A("xBTC", "BTC", "Bitcoin (OKX wrapped)", "crypto", "#f7931a", "BTC.png"),
   A("xETH", "ETH", "Ether (OKX wrapped)", "crypto", "#627eea", "ETH.png"),
   A("xSOL", "SOL", "Solana (OKX wrapped)", "crypto", "#9945ff", "SOL.svg"),
-  A("WOKB", "OKB", "OKB (wrapped)", "crypto", "#111111"),
+  A("WOKB", "OKB", "OKB (wrapped)", "crypto", "#111111", "OKB.png"),
   A("wNVDAx", "NVDA", "NVIDIA", "stock", "#76b900", "xstocks/NVDA.png"),
   A("wSPYx", "SPY", "S&P 500 ETF", "stock", "#1f36ff", "xstocks/SPY.png"),
   A("wQQQx", "QQQ", "Nasdaq-100 ETF", "stock", "#2b2bd0", "xstocks/QQQ.png"),
