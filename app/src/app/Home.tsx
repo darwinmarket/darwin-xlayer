@@ -4,7 +4,7 @@ import Link from "next/link";
 import { useMemo } from "react";
 import { BasketCard, BasketCardSkeleton } from "@/components/BasketCard";
 import { HeroShader } from "@/components/darwin/HeroShader";
-import { SessionBadge } from "@/components/Status";
+import { usOpen } from "@/lib/session";
 import { ErrorBox, LogoStack, NotDeployed } from "@/components/ui";
 import type { BasketInfo } from "@/lib/data";
 import { DEPLOYMENT } from "@/lib/deployment";
@@ -19,7 +19,7 @@ export function Home() {
   const data = q.data;
   const stocks = data?.baskets.filter((b) => b.kind !== "crypto") ?? [];
   const crypto = data?.baskets.filter((b) => b.kind === "crypto") ?? [];
-  const tvl = data?.baskets.reduce((s, b) => s + b.navUsd, 0) ?? 0;
+  const volume = data?.baskets.reduce((s, b) => s + b.volumeUsd, 0) ?? 0;
   const stockCount = data?.markets.list.filter((m) => m.meta.kind === "stock").length ?? 0;
   // the hero's shortcuts: Darwin's own baskets first, largest first
   const shortcuts = useMemo(
@@ -60,8 +60,8 @@ export function Home() {
 
       <div className={`stats ${styles.facts}`}>
         <div className="stat">
-          <span className="label">Total value locked</span>
-          <div className="v num">{data ? usd(tvl, { compact: true }) : "—"}</div>
+          <span className="label">Volume</span>
+          <div className="v num">{data ? usd(volume, { compact: true }) : "—"}</div>
         </div>
         <div className="stat">
           <span className="label">Baskets</span>
@@ -73,8 +73,12 @@ export function Home() {
         </div>
         <div className="stat">
           <span className="label">Market</span>
-          <div className="v">
-            <SessionBadge />
+          <div
+            className="v"
+            data-testid="session"
+            data-us-session={data ? (usOpen(data.markets.chainTime) ? "open" : "closed") : undefined}
+          >
+            Open 24/7
           </div>
         </div>
       </div>
@@ -165,7 +169,7 @@ export function Home() {
   );
 }
 
-/** A basket shortcut in the hero: logos, NAV per share, TVL and how many assets it holds. */
+/** A basket shortcut in the hero: logos, NAV per share, volume and how many assets it holds. */
 function Chip({ b }: { b: BasketInfo }) {
   const metas = [...b.holdings].sort((x, y) => y.target - x.target).map((h) => h.meta);
   return (
@@ -179,7 +183,7 @@ function Chip({ b }: { b: BasketInfo }) {
       </span>
       <span className={styles.values}>
         <span className={`${styles.nav} num`}>{b.supply > 0n ? usd(b.navPerShare) : "—"}</span>
-        <span className={styles.change}>TVL {usd(b.navUsd, { compact: true })}</span>
+        <span className={styles.change}>Vol. {usd(b.volumeUsd, { compact: true })}</span>
       </span>
       <span className={styles.meta}>
         {b.holdings.length} assets · {b.kind === "stocks" ? "Stocks" : b.kind === "crypto" ? "Crypto" : "Stocks + crypto"}

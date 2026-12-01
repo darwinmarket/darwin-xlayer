@@ -21,7 +21,7 @@ test.describe("read only", () => {
     await expect(page.getByTestId("basket-card").first()).toBeVisible({ timeout: 90_000 });
     expect(await page.getByTestId("basket-card").count()).toBeGreaterThanOrEqual(1);
     await expect(page.getByTestId("session").first()).toContainText(/24\/7/);
-    await expect(page.getByTestId("breaker").first()).toBeVisible();
+    await expect(page.getByTestId("breaker")).toHaveCount(0); // healthy breakers show nothing
   });
 
   test("basket page shows composition against targets and a trade panel", async ({ page }) => {
@@ -107,7 +107,7 @@ test.describe("with a wallet", () => {
     await fund(testAccount(seed).address, USDC, 500n * 10n ** 6n);
     await injectWallet(page, seed);
     await openBasket(page, /US Tech/);
-    test.skip((await page.getByTestId("session").first().innerText()).includes("CLOSED"), "US market closed on this fork");
+    test.skip((await page.getByTestId("session").first().getAttribute("data-us-session")) === "closed", "US market closed on this fork");
     await page.getByTestId("connect").first().click();
     await page.getByTestId("wallet-market.darwin.test").click();
     await page.getByTestId("pay-token").first().selectOption({ label: "USDC" });
@@ -128,7 +128,7 @@ test.describe("with a wallet", () => {
     await fund(testAccount(seed).address, USDG, 1_000n * 10n ** 6n);
     await injectWallet(page, seed);
     await openBasket(page, /Frontier/);
-    test.skip(!(await page.getByTestId("session").first().innerText()).includes("CLOSED"), "US market open on this fork");
+    test.skip((await page.getByTestId("session").first().getAttribute("data-us-session")) !== "closed", "US market open on this fork");
     await expect(page.getByTestId("state-pool-priced")).toContainText(/pool's current price/);
     await page.getByTestId("connect").first().click();
     await page.getByTestId("wallet-market.darwin.test").click();
