@@ -1,12 +1,15 @@
 #!/bin/bash
 # First buys of every Darwin basket on X Layer mainnet, from the Darwin wallet.
 # usage: scripts/first-buys.sh [rpc] [usdg per basket]   (default: public RPC, 12 USDG)
+# Only the baskets Darwin shows are bought (ONLY, by symbol).
 # Each buy pays USDG and receives at least 95% of it in basket shares (one share = 1 USD at
 # launch; the very first buy of a basket also locks 1 share forever, against empty-basket
 # share inflation), or reverts. A failed buy does not stop the others.
 set -u
 R=${1:-https://rpc.xlayer.tech}
 AMOUNT=${2:-12}
+ONLY=${ONLY:-TECHdw COREdw FRONTdw CRYPTOEQdw OKXdw}
+COUNT=$(echo $ONLY | wc -w | tr -d ' ')
 KEY=$(cat ~/.config/xlayer/darwin.key)
 DIR=$(cd "$(dirname "$0")/.." && pwd)
 J=$DIR/deployments/xlayer.json
@@ -19,9 +22,10 @@ MIN=$(python3 -c "print(($AMOUNT - 1) * 95 * 10**16)") # shares have 18 decimals
 
 echo "wallet $ME   router $ROUTER   $AMOUNT USDG per basket"
 echo "USDG before: $(cast call $USDG 'balanceOf(address)(uint256)' $ME -r $R | cut -d' ' -f1)"
-cast send $USDG 'approve(address,uint256)' $ROUTER $((IN * 8)) --private-key "$KEY" -r $R >/dev/null && echo "approved $((AMOUNT * 8)) USDG"
+cast send $USDG 'approve(address,uint256)' $ROUTER $((IN * COUNT)) --private-key "$KEY" -r $R >/dev/null && echo "approved $((AMOUNT * COUNT)) USDG"
 for B in $BASKETS; do
   N=$(cast call $B 'symbol()(string)' -r $R | tr -d '"')
+  case " $ONLY " in *" $N "*) ;; *) continue ;; esac
   if [ "$(cast call $B 'totalSupply()(uint256)' -r $R | cut -d' ' -f1)" != "0" ]; then echo "$N: already bought, skipped"; continue; fi
   OUT=$(cast send $ROUTER 'buy(address,address,uint256,uint256,uint256,address)' $B $USDG $IN $MIN 9999999999 $ME \
     --gas-limit 20000000 --private-key "$KEY" -r $R --json 2>&1)
