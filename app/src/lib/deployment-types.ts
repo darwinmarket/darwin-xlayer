@@ -13,4 +13,6 @@ export type DeploymentFile = {
   studio: Address;
   treasury?: Address;
   baskets?: (Address | { address: Address; [k: string]: unknown })[];
+  /** Baskets launched but not shown by the app (All Weather, Blue Chip, Balanced on mainnet). */
+  hidden?: Address[];
 };
