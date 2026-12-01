@@ -20,20 +20,17 @@ export function useChainNow(chainTime: number | undefined): number {
   return base.chain + Math.max(0, now - base.wall);
 }
 
-export function SessionBadge({ chainTime, compact = false }: { chainTime: number | undefined; compact?: boolean }) {
-  const t = useChainNow(chainTime);
-  if (!chainTime) return <span className="tag">US market</span>;
-  const open = usOpen(t);
-  const left = nextChange(t) - t;
+/** Every basket trades around the clock: stocks on Chainlink on weekdays and on their own Uniswap
+ * pool on weekends, crypto on Chainlink. */
+export function SessionBadge({ label = "Open" }: { chainTime?: number | undefined; compact?: boolean; label?: string }) {
   return (
     <span
       className="tag tag-pos"
-      title={`Stocks trade around the clock. Weekdays: Chainlink prices. Weekends: each stock's own Uniswap price. Next switch ${utcMoment(nextChange(t))}`}
+      title="Open 24/7. Stocks: Chainlink prices on weekdays, each stock's own Uniswap price on weekends. Crypto: Chainlink."
       data-testid="session"
     >
       <span className="dot dot-live" />
-      {open ? "Stocks 24/7 · Chainlink" : "Stocks 24/7 · pool prices"}
-      {!compact && <span style={{ fontWeight: 500, textTransform: "none", letterSpacing: 0 }}>· {open ? "pool prices" : "Chainlink"} in {countdown(left)}</span>}
+      {label} 24/7
     </span>
   );
 }

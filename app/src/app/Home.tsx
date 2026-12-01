@@ -74,7 +74,7 @@ export function Home() {
         <div className="stat">
           <span className="label">Market</span>
           <div className="v">
-            <SessionBadge chainTime={data?.markets.chainTime} />
+            <SessionBadge />
           </div>
         </div>
       </div>
