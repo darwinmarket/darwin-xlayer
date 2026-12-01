@@ -1,0 +1,50 @@
+/* The production trade card: position, Buy/Sell, YOU SPEND with MAX and presets, YOU RECEIVE, one big button. */
+.card { background: var(--card); border: 1px solid var(--rule); border-radius: 14px; padding: 18px; min-width: 0; display: flex; flex-direction: column; }
+.card > :global(.notice) { margin-top: 12px; }
+
+.position { display: flex; align-items: baseline; flex-wrap: wrap; gap: 9px; margin-bottom: 14px; padding: 11px 13px; border-radius: var(--r-l); background: var(--card-2); border: 1px solid var(--rule-2); }
+.positionLabel { width: 100%; font-size: 10.5px; font-weight: 600; letter-spacing: var(--tracking-label); text-transform: uppercase; color: var(--muted); }
+.positionValue { font-size: 19px; font-weight: 600; letter-spacing: -0.01em; font-variant-numeric: tabular-nums; }
+.positionValue[data-empty="true"] { color: var(--ink-4); }
+.positionUsd { font-size: 13.5px; color: var(--ink-3); font-variant-numeric: tabular-nums; }
+
+.sides { display: grid; grid-template-columns: 1fr 1fr; gap: 3px; padding: 3px; border-radius: 10px; background: var(--paper-2); }
+.side { font-size: 13.5px; font-weight: 650; color: var(--muted); text-align: center; padding: 9px 0; border-radius: 8px; transition: background 0.12s var(--ease), color 0.12s var(--ease); }
+.side:hover { color: var(--ink); }
+.side[aria-pressed="true"] { background: var(--card); color: var(--ink); box-shadow: 0 1px 2px #19191814; }
+
+.fieldLabel { display: flex; align-items: baseline; justify-content: space-between; gap: 10px; margin: 18px 0 7px; font-size: 11.5px; font-weight: 600; letter-spacing: var(--tracking-label); text-transform: uppercase; color: var(--muted); }
+.fieldLabel > :first-child { white-space: nowrap; flex: none; }
+.labelRight { display: flex; align-items: baseline; gap: 10px; min-width: 0; }
+.bal { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; text-transform: none; letter-spacing: 0; font-weight: 500; }
+.max { font-size: 11.5px; font-weight: 600; letter-spacing: var(--tracking-label); text-transform: uppercase; color: var(--ink-3); text-decoration: underline; text-underline-offset: 2px; }
+.max:hover:not(:disabled) { color: var(--ink); }
+.max:disabled { opacity: 0.45; cursor: not-allowed; }
+
+.field { display: flex; align-items: center; gap: 10px; height: 58px; padding: 0 14px; border: 1px solid var(--rule); border-radius: var(--r-l); background: var(--card); transition: border-color 0.12s, box-shadow 0.12s; }
+.field:focus-within { border-color: var(--rule-hover); box-shadow: 0 0 0 3px #19191810; }
+.field[data-over="true"] { border-color: var(--neg); }
+.input { flex: 1; min-width: 0; border: 0; outline: none; background: none; font-size: 25px; font-weight: 600; letter-spacing: -0.01em; font-variant-numeric: tabular-nums; color: var(--ink); }
+.input::placeholder { color: var(--ink-4); }
+.unit { flex: none; display: flex; align-items: center; gap: 6px; font-size: 13px; font-weight: 600; color: var(--ink-3); }
+.unit select { appearance: none; -webkit-appearance: none; border: 0; background: transparent; font-size: 13px; font-weight: 600; color: var(--ink-3); cursor: pointer; padding: 0 14px 0 0;
+  background-image: linear-gradient(45deg, transparent 50%, currentColor 50%), linear-gradient(135deg, currentColor 50%, transparent 50%);
+  background-position: right 4px center, right 0 center; background-size: 4px 4px, 4px 4px; background-repeat: no-repeat; }
+.unit select:focus-visible { outline: 2px solid var(--focus); border-radius: 4px; }
+
+.chips { display: flex; gap: 7px; margin-top: 9px; }
+.chip { flex: 1; padding: 7px 0; border: 1px solid var(--rule); border-radius: var(--r-m); background: var(--card); font-size: 12.5px; font-weight: 600; color: var(--ink-3); text-align: center; transition: border-color 0.12s, color 0.12s; }
+.chip:hover:not(:disabled) { border-color: var(--rule-hover); color: var(--ink); }
+.chip:disabled { opacity: 0.4; cursor: not-allowed; }
+
+.receive { display: flex; align-items: center; gap: 10px; height: 52px; padding: 0 14px; border: 1px dashed var(--rule); border-radius: var(--r-l); background: var(--card-2); }
+.receiveValue { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 21px; font-weight: 600; letter-spacing: -0.01em; font-variant-numeric: tabular-nums; color: var(--ink); }
+.receiveValue[data-empty="true"] { color: var(--ink-4); }
+.status { margin-top: 7px; font-size: 12px; line-height: 1.5; }
+
+.settings { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-top: 14px; font-size: 12.5px; color: var(--ink-3); }
+.settings :global(.seg) button { height: 26px; padding: 0 10px; font-size: 12px; }
+.details { margin-top: 10px; }
+.note { margin-top: 11px; font-size: 12px; line-height: 1.5; color: var(--muted); }
+.cta { margin-top: 16px; }
+.redeem { margin-top: 8px; }
