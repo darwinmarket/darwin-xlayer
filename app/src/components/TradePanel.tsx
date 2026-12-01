@@ -26,6 +26,7 @@ import { invalidate } from "@/lib/useQuery";
 import { useWallet } from "@/lib/wallet";
 import { useChainNow } from "./Status";
 import { AssetLogo } from "./ui";
+import styles from "./TradePanel.module.css";
 
 const PAY_SYMBOLS = ["USDG", "USDC", "USD₮0", "USDT0"];
 type Step = { label: string; hash?: Hash; done?: boolean };
@@ -184,18 +185,39 @@ export function TradePanel({ b, markets, onTraded }: { b: BasketInfo; markets: M
   const inUsd = pay ? (side === "buy" ? (Number(parsed) / 10 ** pay.decimals) * pay.priceUsd : (Number(parsed) / 1e18) * b.navPerShare) : 0;
   const reopen = nextChange(t);
 
+  const shares = shareBal?.balance ?? 0n;
+  const sharesN = Number(formatUnits(shares, 18));
+  const maxValue = side === "buy" ? payBal?.balance : shareBal?.balance;
+  const balText = side === "buy" ? `${balance(Number(formatUnits(payBal?.balance ?? 0n, decimals)))} ${pay?.symbol ?? ""}` : `${balance(sharesN)} ${b.symbol}`;
+  const setSideTo = (next: "buy" | "sell") => {
+    setSide(next);
+    setAmount("");
+    setDone(null);
+  };
+  const preset = (v: string) => {
+    setAmount(v);
+    setDone(null);
+  };
+  const fraction = (pct: bigint) => formatUnits((shares * pct) / 100n, 18);
+  const cta = `btn btn-cta ${styles.cta}`;
+
   return (
-    <div className="card stack" data-testid="trade-panel">
-      <div className="between">
-        <div className="seg" role="group" aria-label="Side">
-          <button aria-pressed={side === "buy"} onClick={() => (setSide("buy"), setAmount(""), setDone(null))}>
-            Buy
-          </button>
-          <button aria-pressed={side === "sell"} onClick={() => (setSide("sell"), setAmount(""), setDone(null))}>
-            Sell
-          </button>
-        </div>
-        <span className="xsmall muted">Fee 0.30%</span>
+    <div className={styles.card} data-testid="trade-panel">
+      <div className={styles.position}>
+        <span className={styles.positionLabel}>Your position</span>
+        <span className={styles.positionValue} data-empty={!w.account || shares === 0n}>
+          {w.account && shares > 0n ? `${balance(sharesN)} ${b.symbol}` : "—"}
+        </span>
+        {w.account && shares > 0n && <span className={styles.positionUsd}>≈ {usd(sharesN * b.navPerShare)}</span>}
+      </div>
+
+      <div className={styles.sides} role="group" aria-label="Side">
+        <button className={styles.side} aria-pressed={side === "buy"} onClick={() => setSideTo("buy")}>
+          Buy
+        </button>
+        <button className={styles.side} aria-pressed={side === "sell"} onClick={() => setSideTo("sell")}>
+          Sell
+        </button>
       </div>
 
       {side === "buy" && tripped && (
@@ -239,83 +261,89 @@ export function TradePanel({ b, markets, onTraded }: { b: BasketInfo; markets: M
         </div>
       )}
 
-      <div className="amount-box">
-        <div className="between xsmall muted">
-          <span>{side === "buy" ? "You pay" : "You sell"}</span>
-          {w.account && (
-            <button
-              className="link xsmall"
-              onClick={() => {
-                const v = side === "buy" ? payBal?.balance : shareBal?.balance;
-                if (v !== undefined) setAmount(formatUnits(v, decimals));
-              }}
-            >
-              Balance {side === "buy" ? balance(Number(formatUnits(payBal?.balance ?? 0n, decimals))) : balance(Number(formatUnits(shareBal?.balance ?? 0n, 18)))}{" "}
-              · Max
-            </button>
-          )}
-        </div>
-        <div className="row" style={{ marginTop: 4 }}>
-          <input
-            className="input input-big num"
-            inputMode="decimal"
-            placeholder="0.00"
-            value={amount}
-            onChange={(e) => {
-              const v = e.target.value.replace(",", ".");
-              if (/^\d*\.?\d*$/.test(v)) setAmount(v);
-              setDone(null);
-            }}
-            aria-label="Amount"
-            data-testid="amount"
-          />
-          {side === "buy" ? (
-            <PaySelect payTokens={payTokens} value={pay?.address} onChange={setPayAddr} />
-          ) : (
-            <span className="tag" style={{ height: 32, fontSize: 13 }}>
-              {b.symbol}
-            </span>
-          )}
-        </div>
-        <div className="xsmall muted num">{inUsd > 0 ? `≈ ${usd(inUsd)}` : " "}</div>
+      <div className={styles.fieldLabel}>
+        <span>{side === "buy" ? "You spend" : "You sell"}</span>
+        <span className={styles.labelRight}>
+          {w.account && <span className={`${styles.bal} num`}>{balText}</span>}
+          <button
+            className={styles.max}
+            disabled={!w.account || !maxValue}
+            onClick={() => maxValue !== undefined && preset(formatUnits(maxValue, decimals))}
+            title={w.account ? `Use your whole balance (${balText})` : "Connect a wallet to use your balance"}
+          >
+            Max
+          </button>
+        </span>
       </div>
-
-      <div className="amount-box" style={{ background: "var(--card-2)" }}>
-        <div className="between xsmall muted">
-          <span>You receive</span>
-          {side === "sell" && <PaySelect payTokens={payTokens} value={pay?.address} onChange={setPayAddr} small />}
-        </div>
-        <div className="between" style={{ marginTop: 6 }}>
-          <strong className="num" style={{ fontSize: 20, letterSpacing: "-0.02em" }} data-testid="quote">
-            {quoting ? <span className="spin" /> : outLabel}
-          </strong>
-          {quote && <span className="xsmall muted num">≈ {usd(outUsd)}</span>}
-        </div>
-        {quote && (
-          <div className="xsmall" style={{ marginTop: 6 }}>
-            {quote.simulated ? (
-              <span className="pos">● Simulated on chain: router.{side}() via eth_call, every circuit verdict included</span>
-            ) : quote.error ? (
-              <span className="neg">Simulation reverted: {errorText(quote.error)}</span>
-            ) : (
-              <span className="muted">Estimate from NAV less 0.30%. {w.account ? "Approve to simulate the exact trade." : "Connect to simulate the exact trade."}</span>
-            )}
-          </div>
+      <div className={styles.field} data-over={insufficient || undefined}>
+        <input
+          className={`${styles.input} num`}
+          inputMode="decimal"
+          placeholder="0.0"
+          value={amount}
+          onChange={(e) => {
+            const v = e.target.value.replace(",", ".");
+            if (/^\d*\.?\d*$/.test(v)) setAmount(v);
+            setDone(null);
+          }}
+          aria-label="Amount"
+          data-testid="amount"
+        />
+        {side === "buy" ? (
+          <PaySelect payTokens={payTokens} value={pay?.address} onChange={setPayAddr} />
+        ) : (
+          <span className={styles.unit}>{b.symbol}</span>
         )}
       </div>
+      <div className={styles.chips}>
+        {/* dollar presets on the buy side: every pay token is a dollar stablecoin */}
+        {side === "buy"
+          ? [25, 50, 100].map((n) => (
+              <button key={n} className={styles.chip} onClick={() => preset(String(n))}>
+                ${n}
+              </button>
+            ))
+          : ([25n, 50n, 100n] as const).map((pct) => (
+              <button key={pct.toString()} className={styles.chip} disabled={shares === 0n} onClick={() => preset(fraction(pct))}>
+                {pct === 100n ? "All" : `${pct}%`}
+              </button>
+            ))}
+      </div>
+      <div className={styles.fieldLabel}>
+        <span>You receive</span>
+        {side === "buy" && inUsd > 0 && <span className={`${styles.bal} num`}>for ≈ {usd(inUsd)}</span>}
+        {side === "sell" && <PaySelect payTokens={payTokens} value={pay?.address} onChange={setPayAddr} small />}
+      </div>
+      <div className={styles.receive}>
+        <span className={styles.receiveValue} data-empty={!quote} data-testid="quote">
+          {quoting ? <span className="spin" /> : quote ? <>≈ {outLabel}</> : "—"}
+        </span>
+        <span className={styles.unit}>{quote ? usd(outUsd) : side === "buy" ? `of ${b.name}` : pay?.symbol}</span>
+      </div>
+      {quote && (
+        <div className={styles.status}>
+          {quote.simulated ? (
+            <span className="pos">● Simulated on chain: router.{side}() via eth_call, every circuit verdict included</span>
+          ) : quote.error ? (
+            <span className="neg">Simulation reverted: {errorText(quote.error)}</span>
+          ) : (
+            <span className="muted">Estimate from NAV less 0.30%. {w.account ? "Approve to simulate the exact trade." : "Connect to simulate the exact trade."}</span>
+          )}
+        </div>
+      )}
 
-      <div className="between small">
-        <span className="muted">Slippage limit</span>
+      <div className={styles.settings}>
+        <span>Slippage limit</span>
         <div className="seg">
-          {[0.5, 1, 2].map((s) => (
-            <button key={s} aria-pressed={slippage === s} onClick={() => setSlippage(s)} style={{ height: 26, padding: "0 10px" }}>
-              {s}%
+          {[0.5, 1, 2].map((sl) => (
+            <button key={sl} aria-pressed={slippage === sl} onClick={() => setSlippage(sl)}>
+              {sl}%
             </button>
           ))}
         </div>
       </div>
       {quote && (
-        <dl className="kv xsmall">
+        <dl className={`kv xsmall ${styles.details}`}>
           <dt>{side === "buy" ? "Minimum shares" : "Minimum out"}</dt>
           <dd className="num">
             {side === "buy"
@@ -323,33 +351,34 @@ export function TradePanel({ b, markets, onTraded }: { b: BasketInfo; markets: M
               : qty(Number(formatUnits(applySlippage(quote.out, slippage), pay?.decimals ?? 6)))}
           </dd>
           <dt>Protocol fee</dt>
-          <dd className="num">{usd(inUsd * FEE)} (a third to the strategy&apos;s creator)</dd>
+          <dd className="num">{usd(inUsd * FEE)}</dd>
         </dl>
       )}
+      <p className={styles.note}>Includes the 0.30% fee, a third of it to the strategy&apos;s creator.</p>
 
       {!w.account ? (
-        <button className="btn btn-l btn-block" onClick={() => w.setPickerOpen(true)}>
+        <button className={cta} onClick={() => w.setPickerOpen(true)}>
           Connect wallet
         </button>
       ) : side === "buy" && buyBlocked ? (
-        <button className="btn btn-l btn-block" disabled>
+        <button className={cta} disabled>
           {tripped ? "Buying closed" : heldStockClosed || stocksClosed ? "Market closed" : "No eligible coin"}
         </button>
       ) : parsed === 0n ? (
-        <button className="btn btn-l btn-block" disabled>
+        <button className={cta} disabled>
           Enter an amount
         </button>
       ) : insufficient ? (
-        <button className="btn btn-l btn-block" disabled>
+        <button className={cta} disabled>
           Insufficient {side === "buy" ? pay?.symbol : b.symbol}
         </button>
       ) : needsApproval ? (
-        <button className="btn btn-l btn-block btn-gold" onClick={approve} disabled={!!busy} data-testid="approve">
+        <button className={cta} onClick={approve} disabled={!!busy} data-testid="approve">
           {busy === "approve" && <span className="spin" />} Approve {side === "buy" ? pay?.symbol : b.symbol}
         </button>
       ) : (
         <button
-          className="btn btn-l btn-block btn-gold"
+          className={cta}
           onClick={trade}
           disabled={!!busy || quoting || (side === "sell" && sellBlocked) || !!quote?.error}
           data-testid="submit"
@@ -360,14 +389,14 @@ export function TradePanel({ b, markets, onTraded }: { b: BasketInfo; markets: M
       )}
 
       {w.account && (shareBal?.balance ?? 0n) > 0n && (side === "sell" || tripped) && (
-        <button className="btn btn-ghost btn-block" onClick={redeem} disabled={!!busy} data-testid="redeem">
+        <button className={`btn btn-ghost btn-block ${styles.redeem}`} onClick={redeem} disabled={!!busy} data-testid="redeem">
           {busy === "redeem" && <span className="spin" />}
           Redeem in kind{side === "sell" && parsed > 0n ? "" : " (all shares)"}
         </button>
       )}
 
       {steps.length > 0 && busy && (
-        <div className="notice notice-info small">
+        <div className="notice notice-info">
           {steps.map((s) => (
             <div key={s.label} className="row">
               {s.done ? "✓" : <span className="spin" />} {s.label}
@@ -377,12 +406,12 @@ export function TradePanel({ b, markets, onTraded }: { b: BasketInfo; markets: M
         </div>
       )}
       {error && (
-        <div className="notice notice-neg small" role="alert" data-testid="trade-error">
+        <div className="notice notice-neg" role="alert" data-testid="trade-error">
           {error}
         </div>
       )}
       {done && (
-        <div className="notice notice-pos small" data-testid="trade-done">
+        <div className="notice notice-pos" data-testid="trade-done">
           <strong>{done.kind === "buy" ? "Bought." : done.kind === "sell" ? "Sold." : "Redeemed in kind."}</strong>{" "}
           {done.kind !== "redeem" ? (
             <>
@@ -421,9 +450,9 @@ function PaySelect({
 }) {
   const cur = payTokens.find((p) => p.address === value);
   return (
-    <span className="row" style={{ gap: 6 }}>
-      {cur && !small && <AssetLogo meta={cur.meta} size={22} />}
-      <select className="select" value={value} onChange={(e) => onChange(e.target.value as Address)} aria-label="Pay token" data-testid="pay-token">
+    <span className={styles.unit} style={small ? { textTransform: "none", letterSpacing: 0 } : undefined}>
+      {cur && !small && <AssetLogo meta={cur.meta} size={18} />}
+      <select value={value} onChange={(e) => onChange(e.target.value as Address)} aria-label="Pay token" data-testid="pay-token">
         {payTokens.map((p) => (
           <option key={p.address} value={p.address}>
             {p.symbol}
