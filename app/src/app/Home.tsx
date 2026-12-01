@@ -94,7 +94,7 @@ export function Home() {
               <h2 className="h2" id="stock-baskets">
                 Tokenized stock baskets
               </h2>
-              <p>xStocks trade 24/5 with Chainlink equity feeds. Buys close with the US session; selling and redeeming in kind never close.</p>
+              <p>Open 24/7. On weekdays stocks are priced by Chainlink; on weekends, when Chainlink rests, by their own Uniswap pool. A stock whose pool looks wrong pauses buys for a while; selling and redeeming in kind never close.</p>
             </div>
             <div className={styles.grid}>
               {!data && [0, 1].map((i) => <BasketCardSkeleton key={i} />)}
