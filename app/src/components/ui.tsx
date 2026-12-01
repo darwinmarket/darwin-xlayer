@@ -39,11 +39,14 @@ export const AssetLogo = memo(function AssetLogo({ meta, size = 24 }: { meta: As
   );
 });
 
+/** Up to `max` logos plus a "+N" chip, which takes a place of its own: when every logo fits in the
+ * places the chip would use (max + 1), all of them are shown instead of "+1". */
 export function LogoStack({ metas, size = 26, max = 5 }: { metas: AssetMeta[]; size?: number; max?: number }) {
-  const extra = metas.length - max;
+  const shown = metas.length <= max + 1 ? metas.length : max;
+  const extra = metas.length - shown;
   return (
     <span className="logo-stack" style={{ "--overlap": `${Math.round(size * 0.3)}px` } as CSSProperties}>
-      {metas.slice(0, max).map((m, i) => (
+      {metas.slice(0, shown).map((m, i) => (
         <AssetLogo key={`${m.symbol}-${i}`} meta={m} size={size} />
       ))}
       {extra > 0 && (
