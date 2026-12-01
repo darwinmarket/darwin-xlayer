@@ -42,7 +42,9 @@ export function TradePanel({ b, markets, onTraded }: { b: BasketInfo; markets: M
   const [payAddr, setPayAddr] = useState<Address | null>(null);
   const pay = payTokens.find((m) => m.address === payAddr) ?? payTokens[0];
   const [amount, setAmount] = useState("");
-  const [slippage, setSlippage] = useState(1);
+  // fixed, not a setting: the trade is simulated first, and every leg is held to 1.5-3% by the
+  // policy circuit anyway; 1% only covers prices moving between the quote and the block
+  const slippage = 1;
   const [quote, setQuote] = useState<Quote | null>(null);
   const [quoting, setQuoting] = useState(false);
   const [busy, setBusy] = useState<string | null>(null);
@@ -332,16 +334,6 @@ export function TradePanel({ b, markets, onTraded }: { b: BasketInfo; markets: M
         </div>
       )}
 
-      <div className={styles.settings}>
-        <span>Slippage limit</span>
-        <div className="seg">
-          {[0.5, 1, 2].map((sl) => (
-            <button key={sl} aria-pressed={slippage === sl} onClick={() => setSlippage(sl)}>
-              {sl}%
-            </button>
-          ))}
-        </div>
-      </div>
       {quote && (
         <dl className={`kv xsmall ${styles.details}`}>
           <dt>{side === "buy" ? "Minimum shares" : "Minimum out"}</dt>
