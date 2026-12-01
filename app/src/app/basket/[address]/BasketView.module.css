@@ -1,0 +1,35 @@
+/* The production basket screen: back link, identity opposite the NAV, a big card on the left, the trade card in the rail. */
+.back {
+  display: inline-flex; align-items: center; gap: 7px;
+  padding: 6px 10px 6px 6px; margin-bottom: 14px; border-radius: var(--r-m);
+  font-size: 13px; font-weight: 600; color: var(--ink-3);
+  transition: color 0.12s var(--ease), background 0.12s var(--ease);
+}
+.back:hover { color: var(--ink); background: var(--paper-2); }
+.head { display: flex; align-items: flex-start; justify-content: space-between; gap: 24px; flex-wrap: wrap; }
+.identity { display: flex; align-items: center; gap: 14px; min-width: 0; }
+.names { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+.names small { font-size: 13px; font-weight: 500; color: var(--muted); }
+.badges { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; }
+.quote { display: flex; flex-direction: column; align-items: flex-end; gap: 2px; flex: none; }
+.quoteValue { font-size: 30px; font-weight: 600; letter-spacing: -0.02em; line-height: 1.05; }
+.quoteMeta { display: flex; align-items: center; gap: 10px; font-size: 12.5px; color: var(--muted); }
+.grid { display: grid; grid-template-columns: minmax(0, 1fr) 372px; gap: 20px; align-items: start; margin-top: 24px; }
+.column { display: flex; flex-direction: column; gap: 16px; min-width: 0; }
+.rail { position: sticky; top: 12px; display: flex; flex-direction: column; gap: 16px; }
+.cardTitle { font-size: 12px; font-weight: 600; letter-spacing: var(--tracking-label); text-transform: uppercase; color: var(--muted); }
+.ranges { display: inline-flex; gap: 2px; padding: 2px; border-radius: 999px; background: var(--paper-2); }
+.range { font-size: 12px; font-weight: 600; color: var(--muted); padding: 5px 11px; border-radius: 999px; transition: background 0.12s, color 0.12s; }
+.range:hover { color: var(--ink); }
+.range[aria-pressed="true"] { background: var(--card); color: var(--ink); box-shadow: 0 1px 2px #19191814; }
+.chart { height: 300px; min-height: 0; }
+.chartFoot { display: flex; justify-content: space-between; flex-wrap: wrap; gap: 8px 16px; margin-top: 12px; font-size: 12.5px; color: var(--ink-3); }
+.footnote { font-size: 12px; line-height: 1.55; color: var(--muted); max-width: 74ch; padding: 0 2px; }
+@media (max-width: 1080px) {
+  .grid { grid-template-columns: minmax(0, 1fr); }
+  .rail { position: static; }
+}
+@media (max-width: 620px) {
+  .quote { align-items: flex-start; }
+  .chart { height: 220px; }
+}

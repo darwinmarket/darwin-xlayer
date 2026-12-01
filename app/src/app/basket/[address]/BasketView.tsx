@@ -1,10 +1,13 @@
 "use client";
 
 import Link from "next/link";
+import { useState } from "react";
 import { formatUnits, isAddress, type Address } from "viem";
 import { AllocationBar } from "@/components/BasketCard";
+import styles from "./BasketView.module.css";
 import { BreakerBadge, KindTag, OriginTag, SessionBadge } from "@/components/Status";
 import { TradePanel } from "@/components/TradePanel";
+import { Treemap } from "@/components/Treemap";
 import { AssetLogo, ErrorBox, LogoStack, RequireDeployment, Skeleton } from "@/components/ui";
 import { FACTS, type BasketInfo } from "@/lib/data";
 import { DEPLOYMENT, explorerAddress } from "@/lib/deployment";
@@ -31,46 +34,87 @@ function Inner({ address }: { address: Address }) {
       />
     );
   return (
-    <div className="stack-l">
+    <>
       <Header b={b} chainTime={markets.chainTime} />
-      <div className="grid-main">
-        <div className="stack-l" style={{ minWidth: 0 }}>
+      <div className={styles.grid}>
+        <div className={styles.column}>
+          <WeightsCard b={b} />
           <Stats b={b} />
           <Composition b={b} />
           <Position b={b} />
           <Rules b={b} />
           <Trades b={b} />
+          <p className={styles.footnote}>
+            NAV is the basket&apos;s holdings priced by Chainlink (or, outside the US session, by each xStock&apos;s own pool), divided by the
+            shares outstanding. It is what a share is backed by, not a performance record: the app keeps no price history yet.
+          </p>
         </div>
-        <div className="sticky">
+        <div className={styles.rail}>
           <TradePanel b={b} markets={markets} onTraded={q.refresh} />
         </div>
       </div>
-    </div>
+    </>
   );
 }
 
 function Header({ b, chainTime }: { b: BasketInfo; chainTime: number }) {
   return (
-    <div className="stack">
-      <Link href="/" className="xsmall muted">
-        ← All baskets
+    <>
+      <Link href="/" className={styles.back}>
+        <span aria-hidden>←</span> All baskets
       </Link>
-      <div className="row-wrap" style={{ gap: 16 }}>
-        <LogoStack metas={[...b.holdings].sort((x, y) => y.target - x.target).map((h) => h.meta)} size={40} max={5} />
-        <div>
-          <h1 className="h1" data-testid="basket-name">
-            {b.name}
-          </h1>
-          <div className="row-wrap" style={{ marginTop: 6 }}>
-            <span className="mono small muted">{b.symbol}</span>
-            <KindTag kind={b.kind} />
-            <OriginTag b={b} />
-            {b.hasStocks && <SessionBadge chainTime={chainTime} />}
-            <BreakerBadge b={b} />
+      <div className={styles.head}>
+        <div className={styles.identity}>
+          <LogoStack metas={[...b.holdings].sort((x, y) => y.target - x.target).map((h) => h.meta)} size={40} max={5} />
+          <div className={styles.names}>
+            <h1 className="h1" data-testid="basket-name">
+              {b.name}
+            </h1>
+            <small>{b.symbol}</small>
           </div>
         </div>
+        <div className={styles.quote}>
+          <strong className={`${styles.quoteValue} num`}>{b.supply > 0n ? usd(b.navPerShare) : "—"}</strong>
+          <span className={styles.quoteMeta}>NAV per share · TVL {usd(b.navUsd, { compact: true })}</span>
+        </div>
       </div>
-    </div>
+      <div className={styles.badges}>
+        <KindTag kind={b.kind} />
+        <OriginTag b={b} />
+        {b.hasStocks && <SessionBadge chainTime={chainTime} />}
+        <BreakerBadge b={b} />
+      </div>
+    </>
+  );
+}
+
+/** The big card where production draws its index chart: no price history here, so the weights, as a treemap. */
+function WeightsCard({ b }: { b: BasketInfo }) {
+  const empty = b.navUsd === 0;
+  const [view, setView] = useState<"actual" | "target">(empty ? "target" : "actual");
+  const items = b.holdings.map((h) => ({ id: h.coin, meta: h.meta, weight: view === "actual" ? h.weight : h.target }));
+  const drift = Math.max(...b.holdings.map((h) => Math.abs(h.weight - h.target) * 100));
+  return (
+    <section className="card">
+      <div className="card-title">
+        <span className={styles.cardTitle}>Composition</span>
+        <div className={styles.ranges} role="group" aria-label="Weights shown">
+          <button className={styles.range} aria-pressed={view === "actual"} onClick={() => setView("actual")} disabled={empty}>
+            Actual
+          </button>
+          <button className={styles.range} aria-pressed={view === "target"} onClick={() => setView("target")}>
+            Target
+          </button>
+        </div>
+      </div>
+      <Treemap items={items} className={styles.chart} label={view === "actual" ? "Actual weights" : "Target weights"} />
+      <div className={styles.chartFoot}>
+        <span>
+          {view === "actual" ? "Value held in the vault, priced by Chainlink" : "Targets from the methodology circuit (basket.targets())"}
+        </span>
+        <span className="num">{empty ? "No holdings yet" : `Largest drift ${drift.toFixed(1)} pp · band ±${b.band} pp`}</span>
+      </div>
+    </section>
   );
 }
 
@@ -105,8 +149,10 @@ function Composition({ b }: { b: BasketInfo }) {
     <section className="card">
       <div className="card-title">
         <div>
-          <h2 className="h3">Composition</h2>
-          <p className="xsmall muted">Targets come from the basket&apos;s methodology circuit, evaluated on chain (basket.targets()).</p>
+          <h2 className={styles.cardTitle}>Holdings against targets</h2>
+          <p className="xsmall muted" style={{ marginTop: 4 }}>
+            Targets come from the basket&apos;s methodology circuit, evaluated on chain (basket.targets()).
+          </p>
         </div>
       </div>
       <AllocationBar b={b} height={12} />
@@ -187,7 +233,7 @@ function Position({ b }: { b: BasketInfo }) {
   return (
     <section className="card" data-testid="position">
       <div className="card-title">
-        <h2 className="h3">Your position</h2>
+        <h2 className={styles.cardTitle}>Your position</h2>
         <strong className="num" style={{ fontSize: 20 }}>
           {usd(n * b.navPerShare)}
         </strong>
@@ -221,8 +267,8 @@ function Rules({ b }: { b: BasketInfo }) {
   return (
     <section className="card">
       <div className="card-title">
-        <h2 className="h3">Rules, on TapeOut</h2>
-        <Link href="/circuits" className="link small">
+        <h2 className={styles.cardTitle}>Rules, on TapeOut</h2>
+        <Link href="/circuits" className="link xsmall">
           All circuits →
         </Link>
       </div>
@@ -278,7 +324,7 @@ function Trades({ b }: { b: BasketInfo }) {
   return (
     <section className="card">
       <div className="card-title">
-        <h2 className="h3">Recent trades</h2>
+        <h2 className={styles.cardTitle}>Recent trades</h2>
         <span className="xsmall muted">each one links to its circuit proof</span>
       </div>
       {q.error ? (
@@ -325,14 +371,15 @@ function Trades({ b }: { b: BasketInfo }) {
 
 function BasketSkeleton() {
   return (
-    <div className="stack-l" aria-busy>
-      <Skeleton w={320} h={44} />
-      <div className="grid-main">
-        <div className="stack">
-          <Skeleton h={84} />
-          <Skeleton h={320} />
+    <div aria-busy>
+      <Skeleton w={110} h={20} />
+      <Skeleton w={260} h={36} style={{ marginTop: 18 }} />
+      <div className={styles.grid}>
+        <div className={styles.column}>
+          <Skeleton h={380} r={14} />
+          <Skeleton h={70} r={14} />
         </div>
-        <Skeleton h={460} />
+        <Skeleton h={500} r={14} />
       </div>
     </div>
   );
