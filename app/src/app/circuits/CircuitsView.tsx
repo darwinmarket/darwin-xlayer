@@ -397,11 +397,11 @@ function BreakerRow({ b, breaker }: { b: BasketInfo; breaker: OnchainCircuit }) 
         </Link>
       </td>
       <td>
-        <div className="stack-s">
+        <div style={{ display: "flex", flexDirection: "column", alignItems: "flex-start", gap: 6 }}>
           <BreakerBadge b={b} />
           <span className="xsmall muted mono nowrap" title="state bits c2 c1 c0 tripped; the same beat replayed in this browser and with processor.step()">
             state {b.breaker.state.toString(2).padStart(4, "0")}
-            {agree === null ? "" : agree ? " · step() agrees" : " · step() differs"}
+            {agree === null ? "" : agree ? ", step() agrees" : ", step() differs"}
           </span>
         </div>
       </td>

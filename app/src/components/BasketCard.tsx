@@ -65,6 +65,10 @@ export function BasketCard({ b, chainTime }: { b: BasketInfo; chainTime: number 
         <span>
           Volume <strong className="num" style={{ color: "var(--ink)" }}>{usd(b.volumeUsd, { compact: true })}</strong> · {b.holdings.length} assets
         </span>
+        <span className={styles.actions}>
+          <span className={styles.ghost}>Details</span>
+          <span className={styles.buy}>Buy</span>
+        </span>
       </footer>
     </Link>
   );

@@ -1,12 +1,12 @@
 import type { Metadata, Viewport } from "next";
 import type { ReactNode } from "react";
-import { Geist, Geist_Mono, Instrument_Sans } from "next/font/google";
+import { DM_Sans, Geist, Geist_Mono } from "next/font/google";
 import "./globals.css";
 import { Footer, Header } from "@/components/Shell";
 import { WalletProvider } from "@/lib/wallet";
 
 const geist = Geist({ subsets: ["latin"], variable: "--font-sans", display: "swap" });
-const instrumentSans = Instrument_Sans({ subsets: ["latin"], weight: "variable", variable: "--font-instrument-sans", display: "swap" });
+const dmSans = DM_Sans({ subsets: ["latin"], weight: "variable", variable: "--font-dm-sans", display: "swap" });
 const geistMono = Geist_Mono({ subsets: ["latin"], variable: "--font-mono", display: "swap" });
 
 export const metadata: Metadata = {
@@ -19,7 +19,7 @@ export const viewport: Viewport = { themeColor: "#b8924f" };
 
 export default function RootLayout({ children }: { children: ReactNode }) {
   return (
-    <html lang="en" className={`${geist.variable} ${geistMono.variable} ${instrumentSans.variable}`} suppressHydrationWarning>
+    <html lang="en" className={`${geist.variable} ${geistMono.variable} ${dmSans.variable}`} suppressHydrationWarning>
       <body suppressHydrationWarning>
         <WalletProvider>
           {/* The production frame: the nav sits on the gold gradient, the cream panel below holds
