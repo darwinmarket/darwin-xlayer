@@ -3,6 +3,7 @@
 import { memo, useEffect, useState, type CSSProperties, type ReactNode } from "react";
 import type { AssetMeta } from "@/lib/assets";
 import { DEPLOYMENT, DEPLOYMENT_NAME } from "@/lib/deployment";
+import { asset } from "@/lib/basePath";
 import { errorText } from "@/lib/format";
 
 export const AssetLogo = memo(function AssetLogo({ meta, size = 24 }: { meta: AssetMeta; size?: number }) {
@@ -12,7 +13,7 @@ export const AssetLogo = memo(function AssetLogo({ meta, size = 24 }: { meta: As
     return (
       <span className="logo" style={style} title={meta.name}>
         {/* eslint-disable-next-line @next/next/no-img-element -- tiny local logos */}
-        <img src={`/logos/${meta.logo}`} alt="" width={size} height={size} onError={() => setFailed(true)} />
+        <img src={asset(`/logos/${meta.logo}`)} alt="" width={size} height={size} onError={() => setFailed(true)} />
       </span>
     );
   }
