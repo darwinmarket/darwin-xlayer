@@ -15,7 +15,7 @@ async function openBasket(page: Page, name: RegExp) {
 test.describe("read only", () => {
   test("home lists the stock and crypto baskets with NAV, TVL and status", async ({ page }) => {
     await page.goto("./");
-    await expect(page.getByRole("heading", { name: /tokenized stocks/i }).first()).toBeVisible();
+    await expect(page.getByRole("heading", { name: "One token, a whole strategy." })).toBeVisible();
     await expect(page.getByRole("heading", { name: "Tokenized stock baskets" })).toBeVisible();
     // a cold fork fetches every slot from X Layer on first read: allow it time
     await expect(page.getByTestId("basket-card").first()).toBeVisible({ timeout: 90_000 });

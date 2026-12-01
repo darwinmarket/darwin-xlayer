@@ -1,13 +1,18 @@
 "use client";
 
 import Link from "next/link";
+import { useMemo } from "react";
 import { BasketCard, BasketCardSkeleton } from "@/components/BasketCard";
+import { HeroShader } from "@/components/darwin/HeroShader";
 import { SessionBadge } from "@/components/Status";
-import { ErrorBox, NotDeployed } from "@/components/ui";
+import { ErrorBox, LogoStack, NotDeployed } from "@/components/ui";
+import type { BasketInfo } from "@/lib/data";
 import { DEPLOYMENT } from "@/lib/deployment";
 import { usd } from "@/lib/format";
 import { useBaskets } from "@/lib/hooks";
 import styles from "./Home.module.css";
+
+const EXPLORE_ID = "explore-baskets";
 
 export function Home() {
   const q = useBaskets();
@@ -16,129 +21,169 @@ export function Home() {
   const crypto = data?.baskets.filter((b) => b.kind === "crypto") ?? [];
   const tvl = data?.baskets.reduce((s, b) => s + b.navUsd, 0) ?? 0;
   const stockCount = data?.markets.list.filter((m) => m.meta.kind === "stock").length ?? 0;
+  // the hero's shortcuts: Darwin's own baskets first, largest first
+  const shortcuts = useMemo(
+    () => (data ? [...data.baskets].sort((a, b) => Number(b.official) - Number(a.official) || b.navUsd - a.navUsd).slice(0, 4) : []),
+    [data],
+  );
 
   return (
-    <>
+    <div className={styles.home}>
       <section className={styles.hero}>
-        <div className={`container ${styles.heroInner}`}>
-          <span className={styles.kicker}>
-            <span className="dot" /> Darwin on X Layer
-          </span>
-          <h1 className={styles.title}>
-            Index baskets of <em>tokenized stocks</em> and crypto on X Layer, governed by TapeOut circuits.
-          </h1>
-          <p className={styles.sub}>
-            One token, a whole strategy. Buy NVIDIA, the S&amp;P 500, Tesla and Bitcoin in one transaction with USDG, USDC or USD₮0.
-            Every leg of every trade is judged on chain by a public circuit; nobody ever holds your funds.
+        <HeroShader className={styles.shader} palette="sunset" />
+        <div className={styles.copy}>
+          <h1>One token, a whole strategy.</h1>
+          <p>
+            Tokenized US stocks and crypto in one trade on X Layer, every leg judged on chain by public TapeOut circuits.
           </p>
-          <div className={styles.ctas}>
-            <a href="#stocks" className="btn btn-gold btn-l">
+          <div className={styles.actions}>
+            <button
+              type="button"
+              className="btn btn-l"
+              onClick={() => document.getElementById(EXPLORE_ID)?.scrollIntoView({ behavior: "smooth", block: "start" })}
+            >
               Explore baskets
-            </a>
-            <Link href="/studio" className={`btn btn-l ${styles.ghost}`}>
+            </button>
+            <Link href="/studio" className={`btn btn-l ${styles.secondary}`}>
               Design your strategy
             </Link>
           </div>
-          <div className={styles.strip}>
-            <div>
-              <span>Total value locked</span>
-              <strong className="num">{data ? usd(tvl, { compact: true }) : "—"}</strong>
-            </div>
-            <div>
-              <span>Baskets</span>
-              <strong className="num">{data ? data.baskets.length : "—"}</strong>
-            </div>
-            <div>
-              <span>Tokenized US stocks</span>
-              <strong className="num">{data ? stockCount : "—"}</strong>
-            </div>
-            <div>
-              <span>Market</span>
-              <strong>
-                <SessionBadge chainTime={data?.markets.chainTime} />
-              </strong>
-            </div>
+        </div>
+        <div className={styles.slot}>
+          <div className={styles.row}>
+            {shortcuts.length > 0
+              ? shortcuts.map((b) => <Chip key={b.address} b={b} />)
+              : [0, 1, 2, 3].map((i) => <span key={i} className={styles.chipSkeleton} aria-hidden />)}
           </div>
         </div>
       </section>
 
-      <div className="container page">
-        {!DEPLOYMENT ? (
-          <NotDeployed />
-        ) : q.error ? (
-          <ErrorBox error={q.error} retry={q.refresh} />
-        ) : (
-          <div className="stack-l">
-            <section id="stocks" className="stack">
-              <div className="between">
-                <div>
-                  <span className="eyebrow">Headline</span>
-                  <h2 className="h2">Tokenized stock baskets</h2>
-                  <p className="small muted" style={{ marginTop: 4 }}>
-                    xStocks trade 24/5 with Chainlink equity feeds. Buys close with the US session; selling and redeeming in kind never close.
-                  </p>
-                </div>
-              </div>
-              <div className="grid-3">
-                {!data && [0, 1, 2].map((i) => <BasketCardSkeleton key={i} />)}
-                {stocks.map((b) => (
-                  <BasketCard key={b.address} b={b} chainTime={data!.markets.chainTime} />
-                ))}
-              </div>
-              {data && stocks.length === 0 && <p className="muted">No stock basket yet. Be the first in the Studio.</p>}
-            </section>
-
-            <section id="crypto" className="stack">
-              <div>
-                <span className="eyebrow">24/7</span>
-                <h2 className="h2">Crypto baskets</h2>
-              </div>
-              <div className="grid-3">
-                {!data && [0, 1, 2].map((i) => <BasketCardSkeleton key={i} />)}
-                {crypto.map((b) => (
-                  <BasketCard key={b.address} b={b} chainTime={data!.markets.chainTime} />
-                ))}
-              </div>
-              {data && crypto.length === 0 && <p className="muted">No crypto basket yet.</p>}
-            </section>
-
-            <section className={styles.how}>
-              <div>
-                <span className="eyebrow">How a trade works</span>
-                <h2 className="h2" style={{ marginTop: 6 }}>
-                  Circuits decide. Solidity only carries the facts.
-                </h2>
-              </div>
-              <ol className={styles.steps}>
-                <li>
-                  <strong>One transaction</strong>
-                  <p>Your stablecoin goes in, the router buys every coin on Uniswap v3, the coins land in the basket vault, shares are minted to you.</p>
-                </li>
-                <li>
-                  <strong>Every leg judged by TapeOut</strong>
-                  <p>
-                    The trade-policy circuit sees the real execution price against Chainlink, the feed&apos;s age, the sequencer, the market session and
-                    the basket&apos;s drift. One refused leg reverts the whole trade.
-                  </p>
-                </li>
-                <li>
-                  <strong>A breaker nobody can reset by hand</strong>
-                  <p>A stateful LATCH circuit trips the basket to sell-only on stale feeds, depegs or broken pools, and only reopens after eight healthy beats.</p>
-                </li>
-                <li>
-                  <strong>Replay any decision</strong>
-                  <p>
-                    Each trade links to a proof page that re-runs every verdict in your browser and on chain.{" "}
-                    <Link className="link" href="/circuits">
-                      See the circuits
-                    </Link>
-                  </p>
-                </li>
-              </ol>
-            </section>
+      <div className={`stats ${styles.facts}`}>
+        <div className="stat">
+          <span className="label">Total value locked</span>
+          <div className="v num">{data ? usd(tvl, { compact: true }) : "—"}</div>
+        </div>
+        <div className="stat">
+          <span className="label">Baskets</span>
+          <div className="v num">{data ? data.baskets.length : "—"}</div>
+        </div>
+        <div className="stat">
+          <span className="label">Tokenized US stocks</span>
+          <div className="v num">{data ? stockCount : "—"}</div>
+        </div>
+        <div className="stat">
+          <span className="label">Market</span>
+          <div className="v">
+            <SessionBadge chainTime={data?.markets.chainTime} />
           </div>
-        )}
+        </div>
       </div>
-    </>
+
+      {!DEPLOYMENT ? (
+        <div className={styles.section}>
+          <NotDeployed />
+        </div>
+      ) : q.error ? (
+        <div className={styles.section}>
+          <ErrorBox error={q.error} retry={q.refresh} />
+        </div>
+      ) : (
+        <>
+          <section id={EXPLORE_ID} className={styles.section} aria-labelledby="stock-baskets">
+            <div className={styles.sectionHeader}>
+              <h2 className="h2" id="stock-baskets">
+                Tokenized stock baskets
+              </h2>
+              <p>xStocks trade 24/5 with Chainlink equity feeds. Buys close with the US session; selling and redeeming in kind never close.</p>
+            </div>
+            <div className={styles.grid}>
+              {!data && [0, 1].map((i) => <BasketCardSkeleton key={i} />)}
+              {stocks.map((b) => (
+                <BasketCard key={b.address} b={b} chainTime={data!.markets.chainTime} />
+              ))}
+            </div>
+            {data && stocks.length === 0 && <p className={styles.empty}>No stock basket yet. Be the first in the Studio.</p>}
+          </section>
+
+          <section className={styles.section} aria-labelledby="crypto-baskets">
+            <div className={styles.sectionHeader}>
+              <h2 className="h2" id="crypto-baskets">
+                Crypto baskets
+              </h2>
+              <p>Open 24/7.</p>
+            </div>
+            <div className={styles.grid}>
+              {!data && [0, 1].map((i) => <BasketCardSkeleton key={i} />)}
+              {crypto.map((b) => (
+                <BasketCard key={b.address} b={b} chainTime={data!.markets.chainTime} />
+              ))}
+            </div>
+            {data && crypto.length === 0 && <p className={styles.empty}>No crypto basket yet.</p>}
+          </section>
+
+          <section className={`${styles.section} ${styles.how}`}>
+            <div>
+              <span className="eyebrow">How a trade works</span>
+              <h2 className="h2" style={{ marginTop: 8 }}>
+                Circuits decide. Solidity only carries the facts.
+              </h2>
+              <p className="lead">
+                Darwin runs on X Layer for the TapeOut programme: each basket&apos;s rules are NAND circuits, evaluated on chain by the TapeOut
+                processor.
+              </p>
+            </div>
+            <ol className={styles.steps}>
+              <li>
+                <strong>One transaction</strong>
+                <p>Your stablecoin goes in, the router buys every coin on Uniswap v3, the coins land in the basket vault, shares are minted to you.</p>
+              </li>
+              <li>
+                <strong>Every leg judged by TapeOut</strong>
+                <p>
+                  The trade-policy circuit sees the real execution price against Chainlink, the feed&apos;s age, the sequencer, the market session
+                  and the basket&apos;s drift. One refused leg reverts the whole trade.
+                </p>
+              </li>
+              <li>
+                <strong>A breaker nobody can reset by hand</strong>
+                <p>A stateful LATCH circuit trips the basket to sell-only on stale feeds, depegs or broken pools, and only reopens after eight healthy beats.</p>
+              </li>
+              <li>
+                <strong>Replay any decision</strong>
+                <p>
+                  Each trade links to a proof page that re-runs every verdict in your browser and on chain.{" "}
+                  <Link className="link" href="/circuits">
+                    See the circuits
+                  </Link>
+                </p>
+              </li>
+            </ol>
+          </section>
+        </>
+      )}
+    </div>
+  );
+}
+
+/** A basket shortcut in the hero: logos, NAV per share, TVL and how many assets it holds. */
+function Chip({ b }: { b: BasketInfo }) {
+  const metas = [...b.holdings].sort((x, y) => y.target - x.target).map((h) => h.meta);
+  return (
+    <Link href={`/basket/${b.address}`} className={styles.chip} aria-label={`Open ${b.name}, ${b.symbol}`}>
+      <span className={styles.identity}>
+        <LogoStack metas={metas} size={26} max={4} />
+        <span className={styles.name}>
+          <strong>{b.name}</strong>
+          <small>{b.symbol}</small>
+        </span>
+      </span>
+      <span className={styles.values}>
+        <span className={`${styles.nav} num`}>{b.supply > 0n ? usd(b.navPerShare) : "—"}</span>
+        <span className={styles.change}>TVL {usd(b.navUsd, { compact: true })}</span>
+      </span>
+      <span className={styles.meta}>
+        {b.holdings.length} assets · {b.kind === "stocks" ? "Stocks" : b.kind === "crypto" ? "Crypto" : "Stocks + crypto"}
+      </span>
+    </Link>
   );
 }
