@@ -27,10 +27,12 @@ hackathon.
 | **US Core** `COREdw` | 60% S&P 500, 40% Nasdaq 100 | xStocks, 24/5 |
 | **Frontier** `FRONTdw` | 40% SpaceX, 30% Tesla, 30% NVIDIA | xStocks, 24/5 |
 | **Crypto Equities** `CRYPTOEQdw` | 35% Circle, 35% MicroStrategy, 30% Bitcoin | xStocks + crypto |
-| **All Weather** `ALLdw` | 40% S&P 500, 25% Bitcoin, 15% Ether, 20% USDG | mixed |
-| **Blue Chip** `BLUEdw` | 50% Bitcoin, 30% Ether, 20% Solana | crypto, 24/7 |
-| **Balanced** `BALdw` | 35% Bitcoin, 35% Ether, 30% USDG | crypto, 24/7 |
 | **OKX Ecosystem** `OKXdw` | 50% OKB, 25% Bitcoin, 25% Ether | crypto, 24/7 |
+
+Live on X Layer mainnet since 2026-12-01 (addresses in [deployments/xlayer.json](deployments/xlayer.json):
+router `0x503A8dbCf6f181615C1868868F95c5Ed3334e884`, studio `0x8D219e9510b8bF766A6C6Ab1158A9AE8DF44A5ac`,
+TapeOut processor `0xe438C515597A446F305Ce52D5AA240CA00db2143`). The deployment also launched three
+baskets the app does not show (All Weather, Blue Chip, Balanced).
 
 Every basket holds the real tokens (wrapped xStocks, xBTC, xETH, xSOL, WOKB, USDG), valued with
 Chainlink. Anyone can launch more from the [studio](#design-your-own-strategy).
