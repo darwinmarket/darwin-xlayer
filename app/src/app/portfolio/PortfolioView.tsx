@@ -29,10 +29,13 @@ function Inner() {
 
   if (!w.account)
     return (
-      <div className="card stack" style={{ maxWidth: 520 }}>
-        <h2 className="h2">Connect to see your positions</h2>
-        <p className="muted">Your baskets, their value at Chainlink prices, and every trade with its circuit proof.</p>
-        <button className="btn btn-l" onClick={() => w.setPickerOpen(true)} style={{ alignSelf: "flex-start" }}>
+      // production's signed-out tab: centred, a line of why, one black pill
+      <div style={{ maxWidth: 480, margin: "0 auto", padding: "clamp(40px, 10vh, 120px) 0", textAlign: "center" }}>
+        <h2 style={{ fontSize: 24, fontWeight: 600 }}>Connect to see your positions</h2>
+        <p className="muted" style={{ marginTop: 10 }}>
+          Your baskets, their value at Chainlink prices, and every trade with its circuit proof.
+        </p>
+        <button className="nav-connect" onClick={() => w.setPickerOpen(true)} style={{ marginTop: 22, height: 44, padding: "0 24px", fontSize: 15 }}>
           Connect wallet
         </button>
       </div>
