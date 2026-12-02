@@ -87,7 +87,7 @@ function Header({ b, chainTime }: { b: BasketInfo; chainTime: number }) {
                 <Change value={month.change} /> 30D
               </span>
             )}
-            NAV per share · Volume {usd(b.volumeUsd, { compact: true })}
+            NAV per share
           </span>
         </div>
       </div>
