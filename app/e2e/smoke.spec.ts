@@ -21,12 +21,12 @@ test.describe("read only", () => {
     await expect(page.getByTestId("basket-card").first()).toBeVisible({ timeout: 90_000 });
     expect(await page.getByTestId("basket-card").count()).toBeGreaterThanOrEqual(1);
     await expect(page.getByTestId("session").first()).toContainText(/24\/7/);
-    await expect(page.getByTestId("breaker").first()).toContainText(/Breaker armed/);
   });
 
   test("basket page shows composition against targets and a trade panel", async ({ page }) => {
     await openBasket(page, /Blue Chip|US Tech/);
     await expect(page.getByTestId("composition")).toBeVisible();
+    await expect(page.getByTestId("breaker").first()).toContainText(/Breaker armed/);
     expect(await page.getByTestId("composition").locator("tbody tr").count()).toBeGreaterThanOrEqual(2);
     await expect(page.getByTestId("trade-panel")).toBeVisible();
     await page.getByTestId("amount").fill("25");

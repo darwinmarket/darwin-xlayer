@@ -54,16 +54,19 @@
 @media (max-width: 900px) { .grid { grid-template-columns: minmax(0, 1fr); } }
 .empty { color: var(--ink-3); }
 
-.how { display: grid; grid-template-columns: minmax(0, 0.8fr) minmax(0, 1.2fr); gap: 32px; }
+.how { display: grid; grid-template-columns: minmax(0, 1fr); gap: 24px; }
 .how h2 { margin-top: 0; }
-.how > div > p { margin-top: 10px; }
-.steps { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: 1fr 1fr; gap: 16px; counter-reset: s; }
-.steps li { counter-increment: s; background: var(--card); border: 1px solid var(--rule); border-radius: 14px; padding: 16px 18px; }
+.how > div > p { margin-top: 10px; max-width: none; }
+.steps { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 16px; counter-reset: s; }
+.steps li { counter-increment: s; background: var(--card); border: 1px solid var(--rule); border-radius: 14px; padding: 22px 24px; }
 .steps li::before { content: counter(s, decimal-leading-zero); display: block; margin-bottom: 10px; font-size: 11.5px; font-weight: 600; letter-spacing: var(--tracking-label); color: var(--muted); }
 .steps strong { display: block; font-size: 15px; font-weight: 650; margin-bottom: 4px; letter-spacing: -0.01em; }
 .steps p { font-size: 13px; color: var(--ink-3); line-height: 1.55; }
-@media (max-width: 860px) {
-  .how, .steps { grid-template-columns: 1fr; }
+@media (max-width: 1080px) {
+  .steps { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+@media (max-width: 620px) {
+  .steps { grid-template-columns: 1fr; }
 }
 /* the market cell: the session badge with its countdown, wrapping under the label on a phone */
 .facts :global(.stat:last-child .v) { overflow: visible; }
