@@ -50,7 +50,7 @@ function Inner({ address }: { address: Address }) {
             shares outstanding. It is what a share is backed by, not a performance record: the app keeps no price history yet.
           </p>
         </div>
-        <div className={styles.rail}>
+        <div className={styles.rail} id="trade">
           <TradePanel b={b} markets={markets} onTraded={q.refresh} />
         </div>
       </div>
