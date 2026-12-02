@@ -18,8 +18,8 @@
 .column { display: flex; flex-direction: column; gap: 16px; min-width: 0; }
 .rail { position: sticky; top: 12px; display: flex; flex-direction: column; gap: 16px; }
 .cardTitle { font-size: 12px; font-weight: 600; letter-spacing: var(--tracking-label); text-transform: uppercase; color: var(--muted); }
-.ranges { display: inline-flex; gap: 2px; padding: 2px; border-radius: 999px; background: var(--paper-2); }
-.range { font-size: 12px; font-weight: 600; color: var(--muted); padding: 5px 11px; border-radius: 999px; transition: background 0.12s, color 0.12s; }
+.ranges { display: inline-flex; gap: 2px; padding: 2px; border-radius: 10px; background: var(--paper-2); }
+.range { font-size: 12px; font-weight: 600; color: var(--muted); padding: 5px 11px; border-radius: 7px; transition: background 0.12s, color 0.12s; }
 .range:hover { color: var(--ink); }
 .range[aria-pressed="true"] { background: var(--card); color: var(--ink); box-shadow: 0 1px 2px #19191814; }
 .chart { height: 300px; min-height: 0; }
@@ -35,33 +35,33 @@
 }
 
 /* ---- redesign: the same soft cream boxes as the home basket cards ------------------------------ */
-.grid :global(.card) { background: #f4ead6; border: 0; border-radius: 28px; padding: 24px 26px; }
-.grid :global(.card-flat) { background: rgba(255, 255, 255, 0.5); border: 0; border-radius: 16px; }
-.grid :global(.stats) { gap: 0; background: #f4ead6; border: 0; border-radius: 28px; }
+.grid :global(.card) { background: #f4ead6; border: 0; border-radius: 10px; padding: 24px 26px; }
+.grid :global(.card-flat) { background: rgba(255, 255, 255, 0.5); border: 0; border-radius: 10px; }
+.grid :global(.stats) { gap: 0; background: #f4ead6; border: 0; border-radius: 10px; }
 .grid :global(.stat) { background: transparent; padding: 18px 22px; }
 .grid :global(.stat + .stat) { border-left: 1px solid rgba(46, 35, 18, 0.08); }
 .grid :global(.table th), .grid :global(.table td) { border-bottom-color: rgba(46, 35, 18, 0.08); }
 .grid :global(.wbar) { background: rgba(46, 35, 18, 0.1); }
 .grid :global(.alloc) { background: rgba(46, 35, 18, 0.06); }
 .grid :global(.logo-stack) > * { border-color: #f4ead6; }
-.grid :global(.hex) { background: rgba(255, 255, 255, 0.5); border: 0; border-radius: 12px; }
-.chart { border-radius: 16px; overflow: hidden; }
+.grid :global(.hex) { background: rgba(255, 255, 255, 0.5); border: 0; border-radius: 10px; }
+.chart { border-radius: 10px; overflow: hidden; }
 .ranges { background: rgba(46, 35, 18, 0.06); }
 .range[aria-pressed="true"] { background: #fff; }
-.back { border-radius: 999px; }
+.back { border-radius: 10px; }
 .back:hover { background: #f4ead6; }
 .badges :global(.tag), .grid :global(.card-flat .tag) { height: 28px; padding: 0 12px; text-transform: none; letter-spacing: 0; font-size: 12.5px; font-weight: 500; border: 1px solid var(--gold-line); }
 .badges :global(.tag-neg) { border-color: rgba(191, 59, 48, 0.25); }
 @media (max-width: 620px) {
-  .grid :global(.card) { border-radius: 24px; padding: 20px 18px; }
-  .grid :global(.stats) { border-radius: 24px; }
+  .grid :global(.card) { border-radius: 10px; padding: 20px 18px; }
+  .grid :global(.stats) { border-radius: 10px; }
   .grid :global(.stat:nth-child(3)) { border-left: 0; }
 }
 
 /* ---- market-risk breaker: quiet ink and gold, no pulse ------------------------------------------ */
 .breaker { display: flex; flex-direction: column; gap: 0; }
 .breakerHead { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
-.breakerState { display: inline-flex; align-items: center; height: 26px; padding: 0 12px; border-radius: 999px; font-size: 12.5px; font-weight: 500; color: #6b5228; background: rgba(169, 129, 63, 0.12); border: 1px solid rgba(169, 129, 63, 0.28); }
+.breakerState { display: inline-flex; align-items: center; height: 26px; padding: 0 12px; border-radius: 10px; font-size: 12.5px; font-weight: 500; color: #6b5228; background: rgba(169, 129, 63, 0.12); border: 1px solid rgba(169, 129, 63, 0.28); }
 .breakerState[data-tripped] { color: #8a2d24; background: rgba(191, 59, 48, 0.08); border-color: rgba(191, 59, 48, 0.3); }
 .breakerSub { margin: 6px 0 14px; font-size: 12.5px; color: var(--ink-3); }
 .checks { list-style: none; margin: 0; padding: 0; }

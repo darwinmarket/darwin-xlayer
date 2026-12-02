@@ -81,7 +81,7 @@ export const CircuitDiagram = memo(function CircuitDiagram({
   const scale = height / Math.max(L.h, 1);
 
   return (
-    <div style={{ overflowX: "auto", background: "#17150f", borderRadius: 16, padding: 12 }}>
+    <div style={{ overflowX: "auto", background: "#17150f", borderRadius: 10, padding: 12 }}>
       <svg
         width={Math.max(L.w + 60, 300)}
         height={height}

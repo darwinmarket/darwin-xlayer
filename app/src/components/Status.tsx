@@ -35,7 +35,7 @@ export function SessionBadge({ label = "Open" }: { chainTime?: number | undefine
   );
 }
 
-/** The basket's market-risk breaker: armed (watching, buys open) or tripped (buying paused). */
+/** The basket's market-risk breaker: shown only when it has paused buying. */
 export function BreakerBadge({ b }: { b: BasketInfo }) {
   if (b.breaker.tripped || b.preview?.tripped)
     return (
@@ -43,15 +43,7 @@ export function BreakerBadge({ b }: { b: BasketInfo }) {
         <span className="dot" /> Buying paused
       </span>
     );
-  return (
-    <span
-      className="tag tag-pos"
-      title="A TapeOut circuit watches prices, the sequencer, the USDG peg and the pools; if anything goes wrong it pauses buying"
-      data-testid="breaker"
-    >
-      <span className="dot dot-live" /> Breaker armed
-    </span>
-  );
+  return null;
 }
 
 /** Darwin's own strategies, or a community creator's (names are chosen by their creator). */

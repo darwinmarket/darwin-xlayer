@@ -295,9 +295,7 @@ function Rules({ b }: { b: BasketInfo }) {
         <div className={`card-flat ${styles.breaker}`}>
           <div className={styles.breakerHead}>
             <span className="eyebrow">Market-risk breaker</span>
-            <span className={styles.breakerState} data-tripped={b.breaker.tripped || undefined}>
-              {b.breaker.tripped ? "Buying paused" : "Armed"}
-            </span>
+            {b.breaker.tripped ? <span className={styles.breakerState} data-tripped>Buying paused</span> : null}
           </div>
           <p className={styles.breakerSub}>
             {b.breaker.lastBeat ? `Last check ${ago(b.breaker.lastBeat)}` : "Never triggered"}

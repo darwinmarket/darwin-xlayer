@@ -89,7 +89,7 @@ body { background: #a9813f; }
   overflow-y: auto; overflow-x: hidden;
   margin: 4px 10px 10px;
   background: var(--paper);
-  border-radius: 20px;
+  border-radius: 10px;
   display: flex; flex-direction: column;
 }
 .frame-panel > main { flex: 1 0 auto; }
@@ -282,7 +282,7 @@ input[type="range"] { accent-color: var(--ink); width: 100%; }
 
 /* ---- modal ------------------------------------------------------------------------------------ */
 .overlay { position: fixed; inset: 0; background: rgba(21, 19, 15, 0.45); backdrop-filter: blur(3px); z-index: 100; display: flex; align-items: center; justify-content: center; padding: 16px; animation: fade 0.15s; }
-.modal { background: var(--paper); border-radius: 20px; width: 100%; max-width: 420px; padding: 22px; box-shadow: 0 30px 80px rgba(0,0,0,0.25); }
+.modal { background: var(--paper); border-radius: 10px; width: 100%; max-width: 420px; padding: 22px; box-shadow: 0 30px 80px rgba(0,0,0,0.25); }
 @keyframes fade { from { opacity: 0; } to { opacity: 1; } }
 .wallet-row { display: flex; align-items: center; gap: 12px; width: 100%; padding: 12px; border-radius: var(--r-l); border: 1px solid var(--rule); background: var(--card); text-align: left; transition: border-color 0.12s, background 0.12s; }
 .wallet-row:hover { border-color: var(--rule-hover); background: var(--card-2); }
@@ -343,10 +343,10 @@ input[type="range"] { accent-color: var(--ink); width: 100%; }
 }
 
 /* boxes */
-.card { background: var(--box); border: 0; border-radius: 28px; padding: 24px 26px; }
-.card-flat { background: var(--surface); border: 0; border-radius: 16px; }
+.card { background: var(--box); border: 0; border-radius: 10px; padding: 24px 26px; }
+.card-flat { background: var(--surface); border: 0; border-radius: 10px; }
 .card .logo-stack > * { border-color: var(--box); }
-.stats { gap: 0; background: var(--box); border: 0; border-radius: 28px; }
+.stats { gap: 0; background: var(--box); border: 0; border-radius: 10px; }
 .stat { background: transparent; padding: 18px 22px; }
 .stat + .stat { border-left: 1px solid var(--hair); }
 @media (max-width: 760px) {
@@ -354,13 +354,13 @@ input[type="range"] { accent-color: var(--ink); width: 100%; }
   .stat:nth-child(n + 3) { border-top: 1px solid var(--hair); }
 }
 @media (max-width: 620px) {
-  .card { border-radius: 24px; padding: 20px 18px; }
-  .stats { border-radius: 24px; }
+  .card { border-radius: 10px; padding: 20px 18px; }
+  .stats { border-radius: 10px; }
 }
 hr.rule { background: var(--hair); }
 .table th, .table td { border-bottom-color: var(--hair); }
-.hex { background: var(--surface); border: 0; border-radius: 12px; }
-.notice { border-radius: 16px; }
+.hex { background: var(--surface); border: 0; border-radius: 10px; }
+.notice { border-radius: 10px; }
 .notice-info { background: var(--surface); border-color: transparent; }
 
 /* buttons: round pills, the primary in ink to gold */
@@ -380,7 +380,7 @@ hr.rule { background: var(--hair); }
 .seg { background: rgba(46, 35, 18, 0.06); border-radius: 999px; padding: 4px; }
 .seg button { border-radius: 999px; }
 .seg button[aria-pressed="true"] { background: #fff; }
-.input, .amount-box { border-radius: 16px; border-color: var(--gold-line); background: rgba(255, 255, 255, 0.7); }
+.input, .amount-box { border-radius: 10px; border-color: var(--gold-line); background: rgba(255, 255, 255, 0.7); }
 .input:focus, .amount-box:focus-within { border-color: rgba(169, 129, 63, 0.55); box-shadow: 0 0 0 3px rgba(169, 129, 63, 0.12); }
 .input-big { background: transparent; }
 .select { border-radius: 999px; border-color: var(--gold-line); background: rgba(255, 255, 255, 0.7); padding: 0 12px; }
@@ -393,8 +393,8 @@ input[type="range"] { accent-color: #8a6a35; }
 .bit { background: rgba(46, 35, 18, 0.06); }
 
 /* wallet modal */
-.modal { border-radius: 28px; }
-.wallet-row { border-radius: 16px; border-color: var(--gold-line); background: var(--surface); }
+.modal { border-radius: 10px; }
+.wallet-row { border-radius: 10px; border-color: var(--gold-line); background: var(--surface); }
 .wallet-row:hover { border-color: rgba(169, 129, 63, 0.5); background: #fff; }
 
 /* positive states in the Darwin gold rather than a generic green */
@@ -406,3 +406,17 @@ input[type="range"] { accent-color: #8a6a35; }
 /* page intros run the full width of the page */
 .page-head > * { flex: 1 1 100%; }
 .page-head .lead { max-width: none; }
+
+/* Dec 2 2026: one radius for every box, simple flat buttons */
+.btn, .btn-s, .btn-l, .btn-cta { border-radius: 10px; }
+.btn:not(.btn-ghost) { background: var(--ink); color: #fbf7ee; border: 1px solid var(--ink); box-shadow: none; }
+.btn:not(.btn-ghost):hover:not(:disabled) { background: #3a2c17; }
+.btn-ghost { background: #fff; border: 1px solid var(--hair); box-shadow: none; }
+.btn-ghost:hover:not(:disabled) { background: #fff; border-color: var(--gold-line); }
+
+/* Dec 2 2026: 10px corners on every box and control of the new style */
+:root { --r-l: 10px; --r-xl: 10px; }
+.card, .card-flat, .stats, .notice, .input, .amount-box, .wallet-row, .hex, .modal, .select { border-radius: 10px; }
+.seg { border-radius: 10px; }
+.seg button { border-radius: 7px; }
+.tag { border-radius: 7px; }
