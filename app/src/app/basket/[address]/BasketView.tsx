@@ -5,7 +5,6 @@ import { useState } from "react";
 import { formatUnits, isAddress, type Address } from "viem";
 import { AllocationBar } from "@/components/BasketCard";
 import styles from "./BasketView.module.css";
-import { BreakerBadge } from "@/components/Status";
 import { usOpen } from "@/lib/session";
 import { TradePanel } from "@/components/TradePanel";
 import { Treemap } from "@/components/Treemap";
@@ -17,6 +16,7 @@ import { DEPLOYMENT, explorerAddress } from "@/lib/deployment";
 import { ago, balance, int, qty, short, usd, utc } from "@/lib/format";
 import { useBalances, useBasket } from "@/lib/hooks";
 import { recentTrades } from "@/lib/trade";
+import { basketDescription } from "@/lib/descriptions";
 import { useQuery } from "@/lib/useQuery";
 import { useWallet } from "@/lib/wallet";
 
@@ -91,10 +91,8 @@ function Header({ b, chainTime }: { b: BasketInfo; chainTime: number }) {
           </span>
         </div>
       </div>
-      <div className={styles.badges}>
-        <BreakerBadge b={b} />
-        <span hidden data-testid="session" data-us-session={usOpen(chainTime) ? "open" : "closed"} />
-      </div>
+      <p className={styles.description}>{basketDescription(b)}</p>
+      <span hidden data-testid="session" data-us-session={usOpen(chainTime) ? "open" : "closed"} />
     </>
   );
 }
@@ -300,6 +298,7 @@ function FragmentRow({ label, value }: { label: string; value: string }) {
 
 function Rules({ b }: { b: BasketInfo }) {
   const facts = b.preview?.facts ?? 0;
+  const tripped = b.breaker.tripped || !!b.preview?.tripped;
   return (
     <section className="card">
       <div className="card-title">
@@ -331,14 +330,15 @@ function Rules({ b }: { b: BasketInfo }) {
         </div>
         <div className="card-flat stack-s">
           <span className="eyebrow">Market-risk breaker</span>
-          <div className="row">
-            <BreakerBadge b={b} />
-            <span className="xsmall muted">
-              {b.breaker.lastBeat ? `last beat ${ago(b.breaker.lastBeat)}` : "never beaten"}
-              {b.breaker.tripped ? ` · ${b.breaker.counter}/8 healthy beats` : ""}
-            </span>
-          </div>
           <ul style={{ listStyle: "none", padding: 0, margin: 0 }} className="xsmall stack-s">
+            <li className="row" data-testid="breaker">
+              <span className={`check ${tripped ? "ko" : "ok"}`}>{tripped ? "✕" : "✓"}</span>
+              {tripped ? "Buying paused" : "Breaker armed"}
+              <span className="muted">
+                {b.breaker.lastBeat ? `last beat ${ago(b.breaker.lastBeat)}` : "never beaten"}
+                {b.breaker.tripped ? ` · ${b.breaker.counter}/8 healthy beats` : ""}
+              </span>
+            </li>
             {FACTS.map((f) => {
               const ok = ((facts >> f.bit) & 1) === 1;
               return (
