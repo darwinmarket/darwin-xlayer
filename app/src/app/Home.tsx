@@ -58,28 +58,30 @@ export function Home() {
         </div>
       </section>
 
-      <ul className={styles.facts} aria-label="Darwin on X Layer at a glance">
-        <li className={styles.fact}>
-          <FactIcon kind="volume" />
-          <span><strong className="num">{data ? usd(volume, { compact: true }) : "—"}</strong> traded</span>
-        </li>
-        <li className={styles.fact}>
-          <FactIcon kind="baskets" />
-          <span><strong className="num">{data ? data.baskets.length : "—"}</strong> baskets live</span>
-        </li>
-        <li className={styles.fact}>
-          <FactIcon kind="stocks" />
-          <span><strong className="num">{data ? stockCount : "—"}</strong> tokenized US stocks</span>
-        </li>
-        <li
-          className={styles.fact}
-          data-testid="session"
-          data-us-session={data ? (usOpen(data.markets.chainTime) ? "open" : "closed") : undefined}
-        >
-          <FactIcon kind="market" />
-          <span><strong>Open</strong> 24/7</span>
-        </li>
-      </ul>
+      <div className={`stats ${styles.facts}`}>
+        <div className="stat">
+          <span className="label">Volume</span>
+          <div className="v num">{data ? usd(volume, { compact: true }) : "—"}</div>
+        </div>
+        <div className="stat">
+          <span className="label">Baskets</span>
+          <div className="v num">{data ? data.baskets.length : "—"}</div>
+        </div>
+        <div className="stat">
+          <span className="label">Tokenized US stocks</span>
+          <div className="v num">{data ? stockCount : "—"}</div>
+        </div>
+        <div className="stat">
+          <span className="label">Market</span>
+          <div
+            className="v"
+            data-testid="session"
+            data-us-session={data ? (usOpen(data.markets.chainTime) ? "open" : "closed") : undefined}
+          >
+            Open 24/7
+          </div>
+        </div>
+      </div>
 
       {!DEPLOYMENT ? (
         <div className={styles.section}>
@@ -191,61 +193,3 @@ function Chip({ b }: { b: BasketInfo }) {
 }
 
 /** Small gold glyphs for the facts pills: drawn in the Darwin gold, lit from the top left. */
-function FactIcon({ kind }: { kind: "volume" | "baskets" | "stocks" | "market" }) {
-  const g = `fact-${kind}`;
-  const defs = (
-    <defs>
-      <linearGradient id={g} x1="0" y1="0" x2="1" y2="1">
-        <stop offset="0" stopColor="#e7cf9c" />
-        <stop offset="0.55" stopColor="#b8914c" />
-        <stop offset="1" stopColor="#7a5c2b" />
-      </linearGradient>
-      <linearGradient id={`${g}-d`} x1="0" y1="0" x2="1" y2="1">
-        <stop offset="0" stopColor="#9c7a3e" />
-        <stop offset="1" stopColor="#4a3a1e" />
-      </linearGradient>
-    </defs>
-  );
-  return (
-    <svg className={styles.factIcon} width="22" height="22" viewBox="0 0 22 22" aria-hidden="true">
-      {defs}
-      {kind === "volume" && (
-        <>
-          <ellipse cx="11" cy="15" rx="7.5" ry="3.2" fill={`url(#${g}-d)`} />
-          <rect x="3.5" y="11.6" width="15" height="3.4" fill={`url(#${g}-d)`} />
-          <ellipse cx="11" cy="11.6" rx="7.5" ry="3.2" fill={`url(#${g})`} />
-          <ellipse cx="11" cy="9" rx="7.5" ry="3.2" fill={`url(#${g}-d)`} />
-          <rect x="3.5" y="5.6" width="15" height="3.4" fill={`url(#${g}-d)`} />
-          <ellipse cx="11" cy="5.6" rx="7.5" ry="3.2" fill={`url(#${g})`} />
-          <ellipse cx="9" cy="4.9" rx="3" ry="0.9" fill="#fff" opacity="0.45" />
-        </>
-      )}
-      {kind === "baskets" && (
-        <>
-          <path d="M11 13.2l8 3.6-8 3.6-8-3.6z" fill={`url(#${g}-d)`} />
-          <path d="M11 9.2l8 3.6-8 3.6-8-3.6z" fill={`url(#${g}-d)`} opacity="0.85" />
-          <path d="M11 9.2l8 3.6-8 3.6-8-3.6z" fill={`url(#${g})`} opacity="0.55" />
-          <path d="M11 5.2l8 3.6-8 3.6-8-3.6z" fill={`url(#${g})`} />
-          <path d="M11 6.2l5 2.2-5 2.2-5-2.2z" fill="#fff" opacity="0.28" />
-        </>
-      )}
-      {kind === "stocks" && (
-        <>
-          <rect x="3" y="11" width="4.2" height="8" rx="1.4" fill={`url(#${g}-d)`} />
-          <rect x="8.9" y="7" width="4.2" height="12" rx="1.4" fill={`url(#${g})`} />
-          <rect x="14.8" y="3" width="4.2" height="16" rx="1.4" fill={`url(#${g})`} />
-          <rect x="15.6" y="3.8" width="1.2" height="6" rx="0.6" fill="#fff" opacity="0.45" />
-        </>
-      )}
-      {kind === "market" && (
-        <>
-          <circle cx="11" cy="11" r="8.5" fill={`url(#${g})`} />
-          <circle cx="11" cy="11" r="6" fill="#fbf6ea" />
-          <path d="M11 7.4V11l2.6 1.7" stroke={`url(#${g}-d)`} strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" fill="none" />
-          <circle cx="11" cy="11" r="1.1" fill="#4a3a1e" />
-          <path d="M5.6 7.2a6.6 6.6 0 0 1 3-2.4" stroke="#fff" strokeWidth="1.2" strokeLinecap="round" opacity="0.55" fill="none" />
-        </>
-      )}
-    </svg>
-  );
-}
