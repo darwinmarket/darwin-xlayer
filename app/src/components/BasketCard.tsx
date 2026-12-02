@@ -62,7 +62,7 @@ export function BasketCard({ b, chainTime }: { b: BasketInfo; chainTime: number 
 
       <footer className={styles.foot}>
         <span>
-          Volume <strong className="num">{usd(b.volumeUsd, { compact: true })}</strong> · {b.holdings.length} assets
+          Volume <strong className="num">{usd(b.volumeUsd, { compact: true })}</strong>
         </span>
         <span className={styles.actions}>
           <Link href={href} className="btn btn-ghost btn-s">
