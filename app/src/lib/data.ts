@@ -102,6 +102,12 @@ export type Holding = {
   eligible: boolean;
 };
 
+/** Darwin's own baskets are shown without the "Darwin" their on-chain name starts with; a community
+ *  basket keeps the name its creator chose, whatever it is (it is marked Community instead). */
+export function displayName(name: string, official: boolean): string {
+  return official ? name.replace(/^Darwin\s+/, "") : name;
+}
+
 export type BasketInfo = {
   address: Address;
   name: string;
@@ -202,11 +208,12 @@ export async function loadBasket(address: Address, markets: Markets): Promise<Ba
       eligible: values[2 * i + 1]?.status === "success" ? (values[2 * i + 1].result as boolean) : false,
     };
   });
+  const official = Boolean(d.treasury) && ok<string>(r[7], "").toLowerCase() === (d.treasury ?? "").toLowerCase();
   const [state, lastBeat] = ok<readonly [number, bigint]>(r[12], [0, 0n]);
   const pv = r[13].status === "success" ? (r[13].result as readonly [number, boolean, number]) : null;
   return {
     address,
-    name: ok(r[0], "Basket"),
+    name: displayName(ok(r[0], "Basket"), official),
     symbol: ok(r[1], "?"),
     decimals: 18,
     supply,
@@ -228,7 +235,7 @@ export async function loadBasket(address: Address, markets: Markets): Promise<Ba
     // launched by Darwin's studio: anything else at this address is not a Darwin basket
     genuine: ok(r[15], false),
     // official = launched by the deployment's treasury (Darwin); anyone else's is a community strategy
-    official: Boolean(d.treasury) && ok<string>(r[7], "").toLowerCase() === (d.treasury ?? "").toLowerCase(),
+    official,
     hasStocks: holdings.some((h) => h.meta.kind === "stock"),
     closedHolding: (() => {
       const c = ok<string>(r[16], ZERO);
