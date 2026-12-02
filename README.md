@@ -9,6 +9,10 @@ ERC-20, sell it back in one signature. Darwin is already live on Miden mainnet w
 user wallets; this repository is its port to X Layer for the **X Layer TapeOut Accelerate**
 hackathon.
 
+**Live app: [app.darwin.market/xlayer](https://app.darwin.market/xlayer).** Every basket trades 24/7, stocks
+included: on weekdays they are priced by Chainlink, on weekends by their own Uniswap pool
+([below](#stocks-on-weekends)).
+
 - [The baskets](#the-baskets)
 - [How a trade works](#how-a-trade-works)
 - [Stocks on weekends](#stocks-on-weekends)
@@ -23,10 +27,10 @@ hackathon.
 
 | Basket | Holds | Market |
 |---|---|---|
-| **US Tech** `TECHdw` | 30% NVIDIA, 25% Nasdaq 100, 15% Apple, 15% Alphabet, 15% Tesla | xStocks, 24/5 |
-| **US Core** `COREdw` | 60% S&P 500, 40% Nasdaq 100 | xStocks, 24/5 |
-| **Frontier** `FRONTdw` | 40% SpaceX, 30% Tesla, 30% NVIDIA | xStocks, 24/5 |
-| **Crypto Equities** `CRYPTOEQdw` | 35% Circle, 35% MicroStrategy, 30% Bitcoin | xStocks + crypto |
+| **US Tech** `TECHdw` | 30% NVIDIA, 25% Nasdaq 100, 15% Apple, 15% Alphabet, 15% Tesla | xStocks, 24/7 |
+| **US Core** `COREdw` | 60% S&P 500, 40% Nasdaq 100 | xStocks, 24/7 |
+| **Frontier** `FRONTdw` | 40% SpaceX, 30% Tesla, 30% NVIDIA | xStocks, 24/7 |
+| **Crypto Equities** `CRYPTOEQdw` | 35% Circle, 35% MicroStrategy, 30% Bitcoin | xStocks + crypto, 24/7 |
 | **OKX Ecosystem** `OKXdw` | 50% OKB, 25% Bitcoin, 25% Ether | crypto, 24/7 |
 
 Live on X Layer mainnet since 2026-12-01 (addresses in [deployments/xlayer.json](deployments/xlayer.json):
@@ -35,7 +39,7 @@ TapeOut processor `0xe438C515597A446F305Ce52D5AA240CA00db2143`). The deployment 
 baskets the app does not show (All Weather, Blue Chip, Balanced).
 
 Every basket holds the real tokens (wrapped xStocks, xBTC, xETH, xSOL, WOKB, USDG), valued with
-Chainlink. Anyone can launch more from the [studio](#design-your-own-strategy).
+Chainlink, or for a stock outside the US session, with its own pool. Anyone can launch more from the [studio](#design-your-own-strategy).
 
 ## How a trade works
 
