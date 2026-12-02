@@ -31,7 +31,7 @@
   --warn-soft: #f8ebd4;
   --focus: #7ba5d8;
 
-  --font-sans-stack: var(--font-instrument-sans), var(--font-sans), -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  --font-sans-stack: var(--font-numerals), var(--font-instrument-sans), var(--font-sans), -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
   --font-mono-stack: var(--font-mono), ui-monospace, "SF Mono", Menlo, monospace;
 
   --r-s: 6px;
