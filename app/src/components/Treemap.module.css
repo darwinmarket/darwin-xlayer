@@ -23,4 +23,4 @@
 @container (min-width: 28px) and (min-height: 22px) { .symbol { display: block; } }
 @container (min-width: 43px) and (min-height: 40px) { .value { display: block; } }
 @container (min-width: 30px) and (min-height: 108px) { .logo { display: block; } }
-@container (min-width: 30px) and (min-height: 68px) { .compact .logo { display: block; } }
+@container (min-width: 30px) and (min-height: 62px) { .compact .logo { display: block; } }
