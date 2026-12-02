@@ -1,35 +1,53 @@
-/* The production basket tile: identity and value, composition, a quiet footer. */
+/* A basket as a poster: its composition fills the top of the card, edge to edge; identity, value,
+   holdings and the two actions sit underneath on white. The whole card opens the basket. */
 .card {
-  position: relative; display: grid; grid-template-rows: auto minmax(0, 1fr) auto; gap: 14px; min-width: 0;
-  padding: 18px 18px 14px;
-  background: var(--card); border: 1px solid var(--rule); border-radius: 12px; color: var(--ink);
-  transition: border-color 0.12s var(--ease), box-shadow 0.2s var(--ease);
+  position: relative; display: flex; flex-direction: column; min-width: 0; overflow: hidden;
+  background: var(--card); border: 1px solid var(--rule); border-radius: 16px; color: var(--ink);
+  transition: border-color 0.12s var(--ease), box-shadow 0.2s var(--ease), transform 0.2s var(--ease);
 }
-a.card:hover { border-color: var(--rule-hover); box-shadow: var(--shadow-card); }
-.head { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; align-items: center; gap: 12px; }
-.name { display: grid; min-width: 0; }
-.name strong { font-size: 16px; font-weight: 680; letter-spacing: -0.015em; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-.name small { font-size: 12px; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.card:hover { border-color: var(--rule-hover); box-shadow: var(--shadow-card); }
+.card:has(.cover:focus-visible) { outline: 2px solid var(--focus); outline-offset: 2px; }
+
+.treemap { height: 250px; min-height: 250px; border: 0; border-radius: 0; border-bottom: 1px solid var(--rule); }
+
+.panel { display: flex; flex-direction: column; gap: 16px; padding: 20px 22px 18px; flex: 1; min-width: 0; }
+
+.head { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; align-items: center; gap: 14px; }
+.name { display: grid; min-width: 0; gap: 2px; }
+.name strong { font-size: 19px; font-weight: 680; letter-spacing: -0.02em; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; display: block; }
+.name small { font-size: 12.5px; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.cover { color: inherit; text-decoration: none; outline: none; }
+.cover::after { content: ""; position: absolute; inset: 0; z-index: 1; }
 .value { display: grid; text-align: right; white-space: nowrap; }
-.value strong { font-size: 22px; font-weight: 650; letter-spacing: -0.02em; }
-.value small { font-size: 11.5px; color: var(--muted); }
+.value strong { font-size: 28px; font-weight: 650; letter-spacing: -0.03em; line-height: 1.05; }
+.value small { font-size: 12px; color: var(--muted); }
 
-.body { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 14px; align-items: stretch; min-width: 0; }
-.treemap { min-height: 150px; }
-.legs { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; min-width: 0; }
-.legs li { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; align-items: center; gap: 8px; padding: 6px 0; border-top: 1px solid var(--rule-2); font-size: 12.5px; }
-.legs li:first-child { border-top: 0; padding-top: 0; }
-.ticker { font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-.weight { font-weight: 650; font-variant-numeric: tabular-nums; }
-.more { color: var(--muted); font-size: 12px; padding-top: 6px; }
+.foot {
+  display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 10px 12px;
+  margin-top: auto; padding-top: 14px; border-top: 1px solid var(--rule-2); color: var(--ink-3); font-size: 13px;
+}
+.facts { display: flex; align-items: center; flex-wrap: wrap; gap: 8px 14px; }
+.facts strong { color: var(--ink); }
+.actions { position: relative; z-index: 2; display: flex; gap: 8px; }
+.actions :global(.btn) { min-width: 76px; height: 36px; }
 
-.foot { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 8px 12px; padding-top: 10px; border-top: 1px solid var(--rule-2); color: var(--ink-3); font-size: 12.5px; }
-.badges { display: flex; flex-wrap: wrap; gap: 6px; }
-@media (max-width: 620px) {
-  .body { grid-template-columns: minmax(0, 1fr); }
-  .treemap { min-height: 120px; }
+/* A section with a single basket: composition on the left, the rest on the right. */
+.wide { flex-direction: row; }
+.wide .treemap { width: 56%; height: auto; min-height: 300px; border-bottom: 0; border-right: 1px solid var(--rule); }
+.wide .panel { justify-content: center; padding: 28px 30px; }
+
+@media (max-width: 900px) {
+  .wide { flex-direction: column; }
+  .wide .treemap { width: 100%; min-height: 220px; border-right: 0; border-bottom: 1px solid var(--rule); }
 }
 @media (max-width: 620px) {
-  .name strong { white-space: normal; line-height: 1.2; }
-  .value strong { font-size: 19px; }
+  .treemap { height: 190px; min-height: 190px; }
+  .panel { padding: 16px; }
+  .head { grid-template-columns: minmax(0, 1fr) auto; }
+  .head > :first-child { display: none; }
+  .name strong { white-space: normal; line-height: 1.2; font-size: 17px; }
+  .value strong { font-size: 22px; }
+  .actions { width: 100%; }
+  .actions :global(.btn) { flex: 1; }
 }
+@media (prefers-reduced-motion: reduce) { .card { transition: none; } }

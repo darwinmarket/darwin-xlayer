@@ -116,10 +116,10 @@ export function Home() {
               </h2>
               <p>Open 24/7.</p>
             </div>
-            <div className={styles.grid}>
+            <div className={`${styles.grid} ${crypto.length === 1 ? styles.single : ""}`}>
               {!data && [0, 1].map((i) => <BasketCardSkeleton key={i} />)}
               {crypto.map((b) => (
-                <BasketCard key={b.address} b={b} chainTime={data!.markets.chainTime} />
+                <BasketCard key={b.address} b={b} chainTime={data!.markets.chainTime} wide={crypto.length === 1} />
               ))}
             </div>
             {data && crypto.length === 0 && <p className={styles.empty}>No crypto basket yet.</p>}
