@@ -2,7 +2,7 @@
 .card {
   position: relative; display: grid; grid-template-rows: auto minmax(0, 1fr) auto; gap: 14px; min-width: 0;
   padding: 18px 18px 14px;
-  background: var(--card); border: 1px solid var(--rule); border-radius: 12px; color: var(--ink);
+  background: var(--card); border: 1px solid var(--rule); border-radius: 12px; color: var(--ink); box-shadow: var(--shadow-box);
   transition: border-color 0.12s var(--ease), box-shadow 0.2s var(--ease);
 }
 .card:hover { border-color: var(--rule-hover); box-shadow: var(--shadow-card); }
