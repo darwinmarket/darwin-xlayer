@@ -39,9 +39,7 @@ export function BasketCard({ b, chainTime }: { b: BasketInfo; chainTime: number 
           <Link href={href} className={styles.cover} aria-label={`Open ${b.name} (${b.symbol})`}>
             <strong>{b.name}</strong>
           </Link>
-          <small>
-            {b.symbol} · {KIND[b.kind]} · {b.official ? "Darwin" : `Community · ${b.creator.slice(0, 6)}…${b.creator.slice(-4)}`}
-          </small>
+          <small>{b.symbol}</small>
         </span>
         <span className={styles.value}>
           <strong className="num">{b.supply > 0n ? usd(b.navPerShare) : "—"}</strong>
@@ -77,7 +75,6 @@ export function BasketCard({ b, chainTime }: { b: BasketInfo; chainTime: number 
   );
 }
 
-const KIND: Record<BasketInfo["kind"], string> = { stocks: "Stocks", crypto: "Crypto", mixed: "Stocks + crypto" };
 
 export function BasketCardSkeleton() {
   return (
