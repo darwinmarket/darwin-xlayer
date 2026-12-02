@@ -9,6 +9,8 @@ import { BreakerBadge } from "@/components/Status";
 import { usOpen } from "@/lib/session";
 import { TradePanel } from "@/components/TradePanel";
 import { Treemap } from "@/components/Treemap";
+import { Change, NavChart } from "@/components/NavChart";
+import { RANGES, useNavHistory, type Range } from "@/lib/history";
 import { AssetLogo, ErrorBox, LogoStack, RequireDeployment, Skeleton } from "@/components/ui";
 import { FACTS, type BasketInfo } from "@/lib/data";
 import { DEPLOYMENT, explorerAddress } from "@/lib/deployment";
@@ -39,15 +41,17 @@ function Inner({ address }: { address: Address }) {
       <Header b={b} chainTime={markets.chainTime} />
       <div className={styles.grid}>
         <div className={styles.column}>
-          <WeightsCard b={b} />
+          <PriceCard b={b} />
           <Stats b={b} />
+          <WeightsCard b={b} />
           <Composition b={b} />
           <Position b={b} />
           <Rules b={b} />
           <Trades b={b} />
           <p className={styles.footnote}>
             NAV is the basket&apos;s holdings priced by Chainlink (or, outside the US session, by each xStock&apos;s own pool), divided by the
-            shares outstanding. It is what a share is backed by, not a performance record: the app keeps no price history yet.
+            shares outstanding. The chart replays what a share holds today at each day&apos;s market close, ending on the live NAV: a
+            simulation at today&apos;s holdings, not realised performance.
           </p>
         </div>
         <div className={styles.rail}>
@@ -59,6 +63,7 @@ function Inner({ address }: { address: Address }) {
 }
 
 function Header({ b, chainTime }: { b: BasketInfo; chainTime: number }) {
+  const month = useNavHistory(b, "30D");
   return (
     <>
       <Link href="/" className={styles.back}>
@@ -76,7 +81,14 @@ function Header({ b, chainTime }: { b: BasketInfo; chainTime: number }) {
         </div>
         <div className={styles.quote}>
           <strong className={`${styles.quoteValue} num`}>{b.supply > 0n ? usd(b.navPerShare) : "—"}</strong>
-          <span className={styles.quoteMeta}>NAV per share · Volume {usd(b.volumeUsd, { compact: true })}</span>
+          <span className={styles.quoteMeta}>
+            {month.change !== null && (
+              <span className={styles.quoteChange}>
+                <Change value={month.change} /> 30D
+              </span>
+            )}
+            NAV per share · Volume {usd(b.volumeUsd, { compact: true })}
+          </span>
         </div>
       </div>
       <div className={styles.badges}>
@@ -87,7 +99,30 @@ function Header({ b, chainTime }: { b: BasketInfo; chainTime: number }) {
   );
 }
 
-/** The big card where production draws its index chart: no price history here, so the weights, as a treemap. */
+/** The share's price over a range, with production's 7D / 30D / 90D / 1Y switch. */
+function PriceCard({ b }: { b: BasketInfo }) {
+  const [range, setRange] = useState<Range>("30D");
+  const history = useNavHistory(b, range);
+  return (
+    <section className="card" data-testid="price-chart">
+      <div className="card-title">
+        <span className={styles.cardTitle}>
+          Price <Change value={history.change} />
+        </span>
+        <div className={styles.ranges} role="group" aria-label="Range">
+          {RANGES.map((r) => (
+            <button key={r} className={styles.range} aria-pressed={range === r} onClick={() => setRange(r)}>
+              {r}
+            </button>
+          ))}
+        </div>
+      </div>
+      <NavChart history={history} height={380} axis />
+    </section>
+  );
+}
+
+/** The weights, as a treemap: what the vault holds, or what the methodology circuit targets. */
 function WeightsCard({ b }: { b: BasketInfo }) {
   const empty = b.navUsd === 0;
   const [view, setView] = useState<"actual" | "target">(empty ? "target" : "actual");
@@ -135,8 +170,10 @@ function Stats({ b }: { b: BasketInfo }) {
         <div className="v">{qty(Number(formatUnits(b.supply, 18)))}</div>
       </div>
       <div className="stat">
-        <span className="label">Rebalancing band</span>
-        <div className="v">±{b.band} pp</div>
+        <span className="label">Since launch</span>
+        <div className="v">
+          <Change value={b.supply > 0n ? b.navPerShare - 1 : null} />
+        </div>
       </div>
     </div>
   );

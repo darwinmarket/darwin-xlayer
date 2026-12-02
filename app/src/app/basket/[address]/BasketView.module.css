@@ -17,7 +17,7 @@
 .grid { display: grid; grid-template-columns: minmax(0, 1fr) 372px; gap: 20px; align-items: start; margin-top: 24px; }
 .column { display: flex; flex-direction: column; gap: 16px; min-width: 0; }
 .rail { position: sticky; top: 12px; display: flex; flex-direction: column; gap: 16px; }
-.cardTitle { font-size: 12px; font-weight: 600; letter-spacing: var(--tracking-label); text-transform: uppercase; color: var(--muted); }
+.cardTitle { display: inline-flex; gap: 10px; align-items: baseline; font-size: 12px; font-weight: 600; letter-spacing: var(--tracking-label); text-transform: uppercase; color: var(--muted); }
 .ranges { display: inline-flex; gap: 2px; padding: 2px; border-radius: 999px; background: var(--paper-2); }
 .range { font-size: 12px; font-weight: 600; color: var(--muted); padding: 5px 11px; border-radius: 999px; transition: background 0.12s, color 0.12s; }
 .range:hover { color: var(--ink); }
@@ -33,3 +33,4 @@
   .quote { align-items: flex-start; }
   .chart { height: 220px; }
 }
+.quoteChange { margin-right: 10px; color: var(--ink-3); }
