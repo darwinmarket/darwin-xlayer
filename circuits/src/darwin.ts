@@ -13,9 +13,11 @@ import { Builder, type Circuit, type Sig, ONE } from "./netlist.ts";
  *   7      isBuy    1 for a buy leg, 0 for a sell leg
  *   8..11  drift    |weight after the trade - target| in 1 pp steps, saturating at 15
  *   12     better   the trade does not move the coin further from its target
- *   13     open     the coin's market is in session (always for crypto, 24/5 for US stocks)
- *   14     pool     the coin is a stock priced by its own pool's 1-hour TWAP, because its Chainlink
- *                   feed is frozen (weekend, holiday, the hour after Monday's open)
+ *   13     open     the coin's Chainlink feed is in session (always for crypto, the 24/5 US equities
+ *                   session for stocks)
+ *   14     pool     the coin is a stock priced by its own pool's spot price (within 1% of its 1-hour
+ *                   TWAP), because its Chainlink feed is frozen (weekend, holiday, the hour after
+ *                   Monday's open)
  * Outputs (3 bits): allow, severity (2 bits: 0 clean, 1 allowed with a warning, 2 refused,
  * 3 refused: market broken). A closed stock market without a pool price is a refusal (2), not a
  * broken one: its feed is expected to be old on a weekend. A pool-priced leg trades, but held to
@@ -124,7 +126,7 @@ export function breakerModel(state: { tripped: number; counter: number }, health
 export type Methodology = { name: string; coins: { symbol: string; weight: number }[]; band: number };
 
 export const METHODOLOGIES: Methodology[] = [
-  // ---- tokenized US stocks (xStocks), trading 24/5 ----
+  // ---- tokenized US stocks (xStocks), trading 24/7: Chainlink in session, their own pool outside it ----
   {
     name: "darwin-us-tech",
     coins: [
