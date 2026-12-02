@@ -98,8 +98,10 @@ operator entirely.
 **Tokenized stocks are the headline** (user decision, 2026-11-22). Nine xStocks have both a
 Chainlink feed and a usable Uniswap pool on X Layer: NVIDIA, S&P 500, Nasdaq 100, Tesla, SpaceX,
 Apple, Alphabet, Circle, MicroStrategy. Five stock baskets: US Tech, US Core, Frontier, Crypto
-Equities, All Weather. Their feeds follow the US equities 24/5 session, so the policy circuit has a
-session input: a closed stock is refused as closed, not as broken, and the breaker ignores it.
+Equities, All Weather. Their Chainlink feeds follow the US equities 24/5 session, but the baskets
+trade 24/7: outside the session each stock is priced by its own Uniswap pool (section 5). The
+policy circuit has a session input and a pool input; a stock with no trustworthy price is refused as
+closed, not as broken, and the breaker ignores it.
 
 **Anyone can design a strategy** (user decision, 2026-11-22): the studio tapes out a methodology
 circuit built in the browser, verifies it on chain and deploys the basket; the creator earns a third
