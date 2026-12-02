@@ -114,7 +114,7 @@ export function Home() {
               <h2 className="h2" id="crypto-baskets">
                 Crypto baskets
               </h2>
-              <p>Open 24/7.</p>
+              <p>Open 24/7, priced by Chainlink around the clock.</p>
             </div>
             <div className={styles.grid}>
               {!data && [0, 1].map((i) => <BasketCardSkeleton key={i} />)}
