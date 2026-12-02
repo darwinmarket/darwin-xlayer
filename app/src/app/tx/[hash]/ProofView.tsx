@@ -7,7 +7,7 @@ import { darwinOracleAbi } from "@/abi/DarwinOracle";
 import { AssetLogo, Bits, Check, ErrorBox, RequireDeployment, Skeleton } from "@/components/ui";
 import { evalOnchain, fetchCircuit, policyBits, verdictOf, type PolicyInput, type Verdict } from "@/lib/circuits";
 import { publicClient } from "@/lib/client";
-import { loadMarkets, type Markets } from "@/lib/data";
+import { displayName, loadMarkets, type Markets } from "@/lib/data";
 import { DEPLOYMENT, explorerAddress, explorerToken, explorerTx, IS_LOCAL } from "@/lib/deployment";
 import { int, qty, severityLabel, short, utc } from "@/lib/format";
 import { decodeTrade, type LegEvent } from "@/lib/trade";
@@ -40,9 +40,14 @@ async function loadProof(hash: Hash) {
           contracts: [
             { address: basketAddr, abi: darwinBasketAbi, functionName: "name" },
             { address: basketAddr, abi: darwinBasketAbi, functionName: "symbol" },
+            { address: basketAddr, abi: darwinBasketAbi, functionName: "creator" },
           ],
         })
-        .then((r) => ({ name: r[0].result as string | undefined, symbol: r[1].result as string | undefined }))
+        .then((r) => {
+          const official = !!d.treasury && String(r[2].result ?? "").toLowerCase() === d.treasury.toLowerCase();
+          const name = r[0].result as string | undefined;
+          return { name: name === undefined ? undefined : displayName(name, official), symbol: r[1].result as string | undefined };
+        })
     : { name: undefined, symbol: undefined };
   const legs: LegProof[] = await Promise.all(
     trade.legs.map(async (leg) => {

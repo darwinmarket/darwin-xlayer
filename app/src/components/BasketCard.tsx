@@ -39,7 +39,7 @@ export function BasketCard({ b, chainTime }: { b: BasketInfo; chainTime: number 
           <Link href={href} className={styles.cover} aria-label={`Open ${b.name} (${b.symbol})`}>
             <strong>{b.name}</strong>
           </Link>
-          <small>{b.symbol}</small>
+          <small>{b.official ? b.symbol : `${b.symbol} · Community`}</small>
         </span>
         <span className={styles.value}>
           <strong className="num">{b.supply > 0n ? usd(b.navPerShare) : "—"}</strong>
