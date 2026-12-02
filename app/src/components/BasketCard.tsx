@@ -4,8 +4,10 @@ import Link from "next/link";
 import type { BasketInfo } from "@/lib/data";
 import { usd } from "@/lib/format";
 import { BreakerBadge } from "./Status";
+import { useNavHistory } from "@/lib/history";
+import { Change, NavChart } from "./NavChart";
 import { Treemap } from "./Treemap";
-import { AssetLogo, LogoStack, Skeleton } from "./ui";
+import { LogoStack, Skeleton } from "./ui";
 import styles from "./BasketCard.module.css";
 
 /** Target weights when the basket is empty or a coin is ineligible; actual weights otherwise. */
@@ -28,6 +30,9 @@ export function AllocationBar({ b, height = 10 }: { b: BasketInfo; height?: numb
 export function BasketCard({ b, chainTime }: { b: BasketInfo; chainTime: number }) {
   const ws = displayWeights(b).sort((x, y) => y.shown - x.shown);
   const items = ws.map((h) => ({ id: h.coin, meta: h.meta, weight: h.shown }));
+  const history = useNavHistory(b);
+  // every Darwin basket starts at $1.00 a share
+  const launch = b.supply > 0n ? b.navPerShare - 1 : null;
   return (
     <Link href={`/basket/${b.address}`} className={styles.card} data-testid="basket-card" aria-label={`Open ${b.name} (${b.symbol})`}>
       <header className={styles.head}>
@@ -46,24 +51,26 @@ export function BasketCard({ b, chainTime }: { b: BasketInfo; chainTime: number 
 
       <div className={styles.body}>
         <Treemap items={items} compact className={styles.treemap} />
-        <ul className={styles.legs}>
-          {ws.slice(0, 5).map((h) => (
-            <li key={h.coin}>
-              <AssetLogo meta={h.meta} size={18} />
-              <span className={styles.ticker}>{h.meta.ticker}</span>
-              <span className={styles.weight}>{(h.shown * 100).toFixed(h.shown * 100 >= 10 ? 0 : 1)}%</span>
-            </li>
-          ))}
-          {ws.length > 5 && <li className={styles.more}>+{ws.length - 5} more</li>}
-        </ul>
+        <div className={styles.trend}>
+          <NavChart history={history} height={150} />
+          <div className={styles.trendMeta}>
+            <span>30D</span>
+            <Change value={history.change} />
+          </div>
+        </div>
       </div>
 
       <footer className={styles.foot}>
         <span className={styles.badges}>
           <BreakerBadge b={b} />
         </span>
-        <span>
-          Volume <strong className="num" style={{ color: "var(--ink)" }}>{usd(b.volumeUsd, { compact: true })}</strong> · {b.holdings.length} assets
+        <span className={styles.figures}>
+          <span>
+            Since launch <Change value={launch} />
+          </span>
+          <span>
+            Volume <strong className="num" style={{ color: "var(--ink)" }}>{usd(b.volumeUsd, { compact: true })}</strong>
+          </span>
         </span>
       </footer>
     </Link>
