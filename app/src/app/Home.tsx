@@ -9,23 +9,26 @@ import { ErrorBox, LogoStack, NotDeployed } from "@/components/ui";
 import type { BasketInfo } from "@/lib/data";
 import { DEPLOYMENT } from "@/lib/deployment";
 import { usd } from "@/lib/format";
+import { rankCommunity } from "@/lib/community";
 import { useBaskets } from "@/lib/hooks";
 import styles from "./Home.module.css";
 
 const EXPLORE_ID = "explore-baskets";
+/** How many community baskets the home shows before "See all". */
+const COMMUNITY_ON_HOME = 2;
 
 export function Home() {
   const q = useBaskets();
   const data = q.data;
-  const stocks = data?.baskets.filter((b) => b.kind !== "crypto") ?? [];
-  const crypto = data?.baskets.filter((b) => b.kind === "crypto") ?? [];
+  const official = data?.baskets.filter((b) => b.official) ?? [];
+  const stocks = official.filter((b) => b.kind !== "crypto");
+  const crypto = official.filter((b) => b.kind === "crypto");
+  // the studio's baskets get their own section: the largest few here, all of them on /community
+  const community = useMemo(() => (data ? rankCommunity(data.baskets) : []), [data]);
   const volume = data?.baskets.reduce((s, b) => s + b.volumeUsd, 0) ?? 0;
   const stockCount = data?.markets.list.filter((m) => m.meta.kind === "stock").length ?? 0;
-  // the hero's shortcuts: Darwin's own baskets first, largest first
-  const shortcuts = useMemo(
-    () => (data ? [...data.baskets].sort((a, b) => Number(b.official) - Number(a.official) || b.navUsd - a.navUsd).slice(0, 4) : []),
-    [data],
-  );
+  // the hero's shortcuts: Darwin's own baskets, largest first
+  const shortcuts = useMemo(() => (data ? data.baskets.filter((b) => b.official).sort((a, b) => b.navUsd - a.navUsd).slice(0, 4) : []), [data]);
 
   return (
     <div className={styles.home}>
@@ -123,6 +126,36 @@ export function Home() {
               ))}
             </div>
             {data && crypto.length === 0 && <p className={styles.empty}>No crypto basket yet.</p>}
+          </section>
+
+          <section className={styles.section} aria-labelledby="community-baskets" data-testid="community-section">
+            <div className={styles.sectionHeader}>
+              <h2 className="h2" id="community-baskets">
+                Community baskets
+              </h2>
+              <p>Launched by anyone from the Studio, with their own methodology circuit.</p>
+            </div>
+            <div className={styles.grid}>
+              {!data && [0, 1].map((i) => <BasketCardSkeleton key={i} />)}
+              {community.slice(0, COMMUNITY_ON_HOME).map((b) => (
+                <BasketCard key={b.address} b={b} chainTime={data!.markets.chainTime} />
+              ))}
+            </div>
+            {data && community.length === 0 && (
+              <div className={styles.emptyRow}>
+                <p className={styles.empty}>No community basket yet.</p>
+                <Link href="/studio" className="btn btn-ghost btn-s">
+                  Launch the first one
+                </Link>
+              </div>
+            )}
+            {community.length > COMMUNITY_ON_HOME && (
+              <div className={styles.more}>
+                <Link href="/community" className="btn btn-ghost" data-testid="all-community">
+                  See all {community.length} community baskets
+                </Link>
+              </div>
+            )}
           </section>
 
           <section className={`${styles.section} ${styles.how}`}>
