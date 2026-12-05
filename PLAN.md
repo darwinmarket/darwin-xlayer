@@ -148,7 +148,7 @@ The breaker watches the market as a whole; one coin's trouble only makes that co
 new money (the methodology gives it 0% until it recovers). Pool prices are read as 30-minute TWAPs,
 so a flash loan cannot trip a basket.
 
-Called with `step()` on every trade and by anyone through a public `poke()`.
+Read live on every buy (a buy is refused if this beat would trip it), and stepped by anyone through a public `poke()`.
 
 - Trips when an oracle is stale, the sequencer is down, a stablecoin leaves its peg, a coin's
   DEX price leaves the oracle band, or (Blue Chip, Balanced) the xBTC proof-of-reserve check fails.
