@@ -17,6 +17,7 @@
 .body { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 14px; align-items: stretch; min-width: 0; }
 .treemap { min-height: 150px; }
 .trend { display: grid; grid-template-rows: minmax(0, 1fr) auto; min-width: 0; }
+.unbought { display: grid; place-items: center; min-height: 150px; padding: 16px; text-align: center; color: var(--ink-3); font-size: 13px; background: var(--card-2); border: 1px dashed var(--rule); border-radius: 10px; }
 .trendMeta { display: flex; justify-content: space-between; align-items: baseline; gap: 8px; padding-top: 6px; color: var(--ink-4); font-size: 12px; }
 .figures { display: flex; flex-wrap: wrap; gap: 4px 18px; }
 .foot { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 8px 12px; padding-top: 10px; border-top: 1px solid var(--rule-2); color: var(--ink-3); font-size: 12.5px; }

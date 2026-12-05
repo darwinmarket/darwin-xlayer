@@ -49,13 +49,17 @@ export function BasketCard({ b, chainTime }: { b: BasketInfo; chainTime: number 
 
       <div className={styles.body}>
         <Treemap items={items} compact className={styles.treemap} />
-        <div className={styles.trend}>
-          <NavChart history={history} height={150} />
-          <div className={styles.trendMeta}>
-            <span>30D</span>
-            <Change value={history.change} />
+        {b.supply > 0n ? (
+          <div className={styles.trend}>
+            <NavChart history={history} height={150} />
+            <div className={styles.trendMeta}>
+              <span>30D</span>
+              <Change value={history.change} />
+            </div>
           </div>
-        </div>
+        ) : (
+          <div className={styles.unbought}>No share bought yet: the first buy (from $5) opens it at $1.00 a share.</div>
+        )}
       </div>
 
       <footer className={styles.foot}>
