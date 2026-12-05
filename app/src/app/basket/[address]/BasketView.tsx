@@ -115,7 +115,11 @@ function PriceCard({ b }: { b: BasketInfo }) {
           ))}
         </div>
       </div>
-      <NavChart history={history} height={380} axis />
+      {b.supply > 0n ? (
+        <NavChart history={history} height={380} axis />
+      ) : (
+        <p className={styles.unbought}>No share bought yet. The first buy (from $5) opens the basket at $1.00 a share; its price starts from there.</p>
+      )}
     </section>
   );
 }
