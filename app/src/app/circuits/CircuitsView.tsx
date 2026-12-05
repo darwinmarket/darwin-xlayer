@@ -69,7 +69,7 @@ function Inner() {
           kind="stateful · step() · 4 LATCH"
           c={q.data.breaker}
           referenceHex={ref.breakerHex}
-          blurb="One state per basket, beaten on every trade and by anyone through poke(). Any unhealthy beat trips the basket to sell-only; eight healthy beats in a row reopen it. Nobody can reset it by hand."
+          blurb="One state per basket. Every buy checks it live and is refused on an unhealthy market. Anyone can store a beat through poke(): an unhealthy beat trips the basket to sell-only, and only eight healthy beats reopen it. Nobody can reset it by hand."
           inputLabels={BREAKER_LABELS}
           outputLabels={["tripped", "c0", "c1", "c2"]}
         />
