@@ -24,7 +24,7 @@ test.describe("read only", () => {
   });
 
   test("basket page shows composition against targets and a trade panel", async ({ page }) => {
-    await openBasket(page, /Blue Chip|US Tech/);
+    await openBasket(page, /US Tech/);
     await expect(page.getByTestId("composition")).toBeVisible();
     await expect(page.getByTestId("breaker").first()).toContainText(/Breaker armed/);
     expect(await page.getByTestId("composition").locator("tbody tr").count()).toBeGreaterThanOrEqual(2);
@@ -65,7 +65,7 @@ test.describe("with a wallet", () => {
     const acct = testAccount(seed);
     await fund(acct.address, USDG, 1_000n * 10n ** 6n);
     await injectWallet(page, seed);
-    await openBasket(page, /Blue Chip/);
+    await openBasket(page, /OKX Ecosystem/);
     await page.getByTestId("connect").first().click();
     await page.getByTestId("wallet-market.darwin.test").click();
     await expect(page.getByTestId("account")).toBeVisible();
@@ -82,7 +82,7 @@ test.describe("with a wallet", () => {
     await expect(page.getByTestId("leg-match").first()).toContainText("Match");
 
     await page.goto("portfolio");
-    await expect(page.getByTestId("positions")).toContainText("Blue Chip");
+    await expect(page.getByTestId("positions")).toContainText("OKX Ecosystem");
 
     // sell half of it back to USDG
     await page.getByTestId("positions").getByRole("link").first().click();
@@ -161,10 +161,20 @@ test.describe("with a wallet", () => {
     await page.getByTestId("asset-wSPYx").click();
     await page.getByTestId("asset-xBTC").click();
     await page.getByTestId("name").fill("E2E Stocks and Bitcoin");
-    await page.getByTestId("symbol").fill(`E2E${Date.now() % 10000}`);
+    const symbol = `E2E${Date.now() % 10000}`;
+    await page.getByTestId("symbol").fill(symbol);
     await page.getByTestId("launch").click();
     await expect(page.getByTestId("launched")).toBeVisible({ timeout: 90_000 });
     await page.getByRole("link", { name: "Open the basket →" }).click();
     await expect(page.getByTestId("basket-name")).toHaveText("E2E Stocks and Bitcoin");
+
+    // a community basket is listed under Community, never among Darwin's own baskets
+    await page.goto("community");
+    await page.getByTestId("community-search").fill(symbol);
+    await expect(page.getByTestId("community-grid").getByTestId("basket-card")).toHaveCount(1);
+    await expect(page.getByTestId("community-grid").getByTestId("basket-card")).toContainText(`${symbol} · Community`);
+    await page.goto("./");
+    await expect(page.getByTestId("community-section")).toBeVisible();
+    await expect(page.locator("section[aria-labelledby=stock-baskets]").getByText(symbol)).toHaveCount(0);
   });
 });
