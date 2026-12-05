@@ -35,3 +35,5 @@
 }
 .quoteChange { margin-right: 10px; color: var(--ink-3); }
 .description { margin: 12px 0 0; max-width: 70ch; color: var(--ink-2); font-size: 15px; }
+
+.unbought { display: grid; place-items: center; min-height: 220px; padding: 24px; text-align: center; color: var(--ink-3); background: var(--card-2); border: 1px dashed var(--rule); border-radius: 10px; }
