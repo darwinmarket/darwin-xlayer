@@ -16,4 +16,6 @@ open("src/config/deployments.ts", "w").write('import type { DeploymentFile } fro
 PY
 printf '{"framework":"nextjs"}\n' > vercel.json
 [ -d .vercel ] || vercel link --yes --project darwin-xlayer --scope darwin-d523
+# a stale or missing link makes `vercel deploy` create a new project named after the folder
+grep -q '"projectName":"darwin-xlayer"' .vercel/project.json || { echo "not linked to darwin-xlayer: rm -rf $D/.vercel and rerun" >&2; exit 1; }
 vercel deploy --prod --yes --scope darwin-d523 --build-env NEXT_PUBLIC_DEPLOYMENT=xlayer --env NEXT_PUBLIC_DEPLOYMENT=xlayer
