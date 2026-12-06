@@ -9,7 +9,7 @@ ERC-20, sell it back in one signature. Darwin is already live on Miden mainnet w
 user wallets; this repository is its port to X Layer for the **X Layer TapeOut Accelerate**
 hackathon.
 
-**Live app: [app.darwin.market/xlayer](https://app.darwin.market/xlayer).** Every basket trades 24/7, stocks
+**Live app: [app.darwin.market/xlayer](https://app.darwin.market/xlayer)** · **Documentation: [docs.darwin.market/xlayer](https://docs.darwin.market/xlayer).** Every basket trades 24/7, stocks
 included: on weekdays they are priced by Chainlink, on weekends by their own Uniswap pool
 ([below](#stocks-on-weekends)).
 
@@ -181,6 +181,7 @@ circuits/     TAP-02 builder and simulator, Darwin's circuits, build outputs, tr
 contracts/    Foundry: DarwinOracle, DarwinGuard, DarwinBasket, DarwinRouter, DarwinStudio
               script/XLayer.sol (every market, feed, pool and route), script/Deploy.s.sol
 app/          the web app (Next.js): baskets, trading, proof pages, studio, circuits
+docs-site/    the documentation site (Next.js), served at docs.darwin.market/xlayer
 docs/         CIRCUITS.md, THREAT_MODEL.md
 PLAN.md       the hackathon plan and the competitive analysis
 ```
