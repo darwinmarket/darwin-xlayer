@@ -25,8 +25,6 @@ type Ctx = {
   disconnect: () => void;
   ensureChain: () => Promise<void>;
   walletClient: () => WalletClient;
-  pickerOpen: boolean;
-  setPickerOpen: (v: boolean) => void;
 };
 
 const WalletContext = createContext<Ctx | null>(null);
@@ -47,7 +45,6 @@ export function WalletProvider({ children }: { children: ReactNode }) {
   const [chainId, setChainId] = useState<number | null>(null);
   const [connecting, setConnecting] = useState(false);
   const [error, setError] = useState<string | null>(null);
-  const [pickerOpen, setPickerOpen] = useState(false);
   const walletsRef = useRef<Discovered[]>([]);
 
   // ---- discovery -------------------------------------------------------------------------------
@@ -64,8 +61,9 @@ export function WalletProvider({ children }: { children: ReactNode }) {
     window.dispatchEvent(new Event("eip6963:requestProvider"));
     // wallets that predate EIP-6963
     const legacy = setTimeout(() => {
-      if (window.okxwallet) add({ info: { uuid: "legacy-okx", name: "OKX Wallet", icon: "", rdns: OKX_RDNS }, provider: window.okxwallet });
-      else if (window.ethereum && walletsRef.current.length === 0)
+      const hasOkx = walletsRef.current.some((w) => w.info.rdns === OKX_RDNS);
+      if (window.okxwallet && !hasOkx) add({ info: { uuid: "legacy-okx", name: "OKX Wallet", icon: "", rdns: OKX_RDNS }, provider: window.okxwallet });
+      else if (!hasOkx && window.ethereum && walletsRef.current.length === 0)
         add({
           info: { uuid: "legacy-injected", name: window.ethereum.isMetaMask ? "MetaMask" : "Browser wallet", icon: "", rdns: "injected" },
           provider: window.ethereum,
@@ -125,7 +123,6 @@ export function WalletProvider({ children }: { children: ReactNode }) {
       setError(null);
       try {
         await attach(target, true);
-        setPickerOpen(false);
       } catch (e) {
         setError((e as Error).message?.split("\n")[0] ?? "Connection failed");
       } finally {
@@ -176,8 +173,8 @@ export function WalletProvider({ children }: { children: ReactNode }) {
   }, [active, account]);
 
   const value = useMemo<Ctx>(
-    () => ({ wallets, account, chainId, active, connecting, error, connect, disconnect, ensureChain, walletClient, pickerOpen, setPickerOpen }),
-    [wallets, account, chainId, active, connecting, error, connect, disconnect, ensureChain, walletClient, pickerOpen],
+    () => ({ wallets, account, chainId, active, connecting, error, connect, disconnect, ensureChain, walletClient }),
+    [wallets, account, chainId, active, connecting, error, connect, disconnect, ensureChain, walletClient],
   );
   return <WalletContext.Provider value={value}>{children}</WalletContext.Provider>;
 }

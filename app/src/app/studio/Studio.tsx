@@ -17,6 +17,7 @@ import { send } from "@/lib/tx";
 import { invalidate, useQuery } from "@/lib/useQuery";
 import { useWallet } from "@/lib/wallet";
 import styles from "./Studio.module.css";
+import { ConnectButton } from "@/components/Wallet";
 
 type Pick = { address: Address; weight: number };
 
@@ -373,9 +374,7 @@ function Inner() {
             <dd>{fee.data !== undefined ? `${formatEther(fee.data)} OKB` : "…"}</dd>
           </dl>
           {!w.account ? (
-            <button className="btn btn-l btn-block" onClick={() => w.setPickerOpen(true)}>
-              Connect wallet
-            </button>
+            <ConnectButton className="btn btn-l btn-block" block />
           ) : (
             <button className="btn btn-l btn-block btn-gold" disabled={!valid || busy || fee.data === undefined} onClick={launch} data-testid="launch">
               {busy && <span className="spin" />}

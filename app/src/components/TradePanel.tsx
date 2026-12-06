@@ -27,6 +27,7 @@ import { useWallet } from "@/lib/wallet";
 import { useChainNow } from "./Status";
 import { AssetLogo } from "./ui";
 import styles from "./TradePanel.module.css";
+import { ConnectButton } from "./Wallet";
 
 const PAY_SYMBOLS = ["USDG", "USDC", "USD₮0", "USDT0"];
 type Step = { label: string; hash?: Hash; done?: boolean };
@@ -349,9 +350,7 @@ export function TradePanel({ b, markets, onTraded }: { b: BasketInfo; markets: M
       <p className={styles.note}>Includes the 0.30% fee, a third of it to the strategy&apos;s creator.</p>
 
       {!w.account ? (
-        <button className={cta} onClick={() => w.setPickerOpen(true)}>
-          Connect wallet
-        </button>
+        <ConnectButton className={cta} block />
       ) : side === "buy" && buyBlocked ? (
         <button className={cta} disabled>
           {tripped ? "Buying closed" : heldStockClosed || stocksClosed ? "Market closed" : "No eligible coin"}
