@@ -25,6 +25,7 @@ import { useBaskets } from "@/lib/hooks";
 import { send } from "@/lib/tx";
 import { invalidate, useQuery } from "@/lib/useQuery";
 import { useWallet } from "@/lib/wallet";
+import { ConnectButton } from "@/components/Wallet";
 
 const POLICY_LABELS = ["dev0", "dev1", "dev2", "dev3", "age0", "age1", "seqUp", "isBuy", "drift0", "drift1", "drift2", "drift3", "better", "open"];
 const BREAKER_LABELS = ["feeds", "seqUp", "peg", "prices", "reserves"];
@@ -418,9 +419,7 @@ function BreakerRow({ b, breaker }: { b: BasketInfo; breaker: OnchainCircuit }) 
             Poke
           </button>
         ) : (
-          <button className="btn btn-ghost btn-s" onClick={() => w.setPickerOpen(true)}>
-            Poke
-          </button>
+          <ConnectButton className="btn btn-ghost btn-s" label="Poke" />
         )}
         {msg && (
           <div className={`xsmall ${msg.ok ? "pos" : "neg"}`} style={{ maxWidth: 220, marginTop: 4, whiteSpace: "normal" }}>
