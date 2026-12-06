@@ -2,7 +2,8 @@
 
 import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
-import { xLayer } from "@/lib/deployment";
+import { asset } from "@/lib/basePath";
+import { IS_LOCAL, xLayer } from "@/lib/deployment";
 import { short } from "@/lib/format";
 import { useWallet } from "@/lib/wallet";
 
@@ -21,10 +22,7 @@ export function WalletButton() {
 
   if (!w.account) {
     return (
-      <button className="nav-connect" onClick={() => w.setPickerOpen(true)} data-testid="connect">
-        {w.connecting ? <span className="spin" /> : null}
-        Connect wallet
-      </button>
+      <ConnectButton testId="connect" />
     );
   }
   const wrong = w.chainId !== xLayer.id;
@@ -77,49 +75,106 @@ export function WalletButton() {
   );
 }
 
-export function WalletPicker() {
+/** The wallets offered, in this order. A wallet that is not installed links to its download page. */
+const WALLETS = [
+  { name: "OKX Wallet", rdns: "com.okex.wallet", icon: "/wallets/okx.svg", install: "https://web3.okx.com/download" },
+  { name: "Rabby", rdns: "io.rabby", icon: "/wallets/rabby.svg", install: "https://rabby.io" },
+  { name: "MetaMask", rdns: "io.metamask", icon: "/wallets/metamask.svg", install: "https://metamask.io/download" },
+] as const;
+
+/**
+ * A "Connect wallet" button with its menu right under it: OKX Wallet, Rabby, MetaMask. On a local
+ * fork, any other wallet the browser announces is listed too (the e2e test wallet).
+ */
+export function ConnectButton({
+  className = "nav-connect",
+  label = "Connect wallet",
+  block = false,
+  style,
+  testId,
+}: {
+  className?: string;
+  label?: string;
+  block?: boolean;
+  style?: React.CSSProperties;
+  testId?: string;
+}) {
   const w = useWallet();
-  if (!w.pickerOpen) return null;
+  const [open, setOpen] = useState(false);
+  const ref = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    if (!open) return;
+    const close = (e: MouseEvent) => {
+      if (!ref.current?.contains(e.target as Node)) setOpen(false);
+    };
+    const esc = (e: KeyboardEvent) => e.key === "Escape" && setOpen(false);
+    document.addEventListener("mousedown", close);
+    document.addEventListener("keydown", esc);
+    return () => {
+      document.removeEventListener("mousedown", close);
+      document.removeEventListener("keydown", esc);
+    };
+  }, [open]);
+  // a connection made from this menu closes it
+  useEffect(() => {
+    if (w.account) setOpen(false);
+  }, [w.account]);
+
+  const known = WALLETS.map((k) => ({ ...k, found: w.wallets.find((d) => d.info.rdns === k.rdns) }));
+  const others = IS_LOCAL ? w.wallets.filter((d) => !WALLETS.some((k) => k.rdns === d.info.rdns)) : [];
+
   return (
-    <div className="overlay" onMouseDown={(e) => e.target === e.currentTarget && w.setPickerOpen(false)} role="dialog" aria-modal aria-label="Connect a wallet">
-      <div className="modal stack">
-        <div className="between">
-          <h2 className="h3">Connect a wallet</h2>
-          <button className="btn btn-ghost btn-s" onClick={() => w.setPickerOpen(false)} aria-label="Close">
-            ✕
-          </button>
-        </div>
-        <p className="small muted">Darwin works with OKX Wallet first, and with any browser wallet on X Layer.</p>
-        <div className="stack-s">
-          {w.wallets.length === 0 && (
-            <div className="notice notice-info">
-              No wallet detected in this browser.{" "}
-              <a className="link" href="https://web3.okx.com/download" target="_blank" rel="noreferrer">
-                Install OKX Wallet
+    <div ref={ref} className={`wallet-anchor${block ? " wallet-anchor-block" : ""}`}>
+      <button className={className} style={style} onClick={() => setOpen((v) => !v)} aria-expanded={open} aria-haspopup="menu" data-testid={testId}>
+        {w.connecting ? <span className="spin" /> : null}
+        {label}
+      </button>
+      {open && (
+        <div className="wallet-menu" role="menu" aria-label="Connect a wallet">
+          {known.map((k) =>
+            k.found ? (
+              <button
+                key={k.rdns}
+                className="wallet-item"
+                role="menuitem"
+                onClick={() => w.connect(k.found)}
+                disabled={w.connecting}
+                data-testid={`wallet-${k.rdns}`}
+              >
+                {/* eslint-disable-next-line @next/next/no-img-element -- static wallet logos */}
+                <img src={asset(k.icon)} alt="" width={28} height={28} />
+                <span>{k.name}</span>
+              </button>
+            ) : (
+              <a key={k.rdns} className="wallet-item" role="menuitem" href={k.install} target="_blank" rel="noreferrer">
+                {/* eslint-disable-next-line @next/next/no-img-element -- static wallet logos */}
+                <img src={asset(k.icon)} alt="" width={28} height={28} />
+                <span>{k.name}</span>
+                <small>Install</small>
               </a>
-              , then reload.
-            </div>
+            ),
           )}
-          {w.wallets.map((d) => (
-            <button key={d.info.uuid} className="wallet-row" onClick={() => w.connect(d)} disabled={w.connecting} data-testid={`wallet-${d.info.rdns}`}>
+          {others.map((d) => (
+            <button
+              key={d.info.uuid}
+              className="wallet-item"
+              role="menuitem"
+              onClick={() => w.connect(d)}
+              disabled={w.connecting}
+              data-testid={`wallet-${d.info.rdns}`}
+            >
               {d.info.icon ? (
                 // eslint-disable-next-line @next/next/no-img-element -- wallet icons are data URIs
-                <img src={d.info.icon} alt="" />
+                <img src={d.info.icon} alt="" width={28} height={28} />
               ) : (
-                <span className="logo" style={{ width: 28, height: 28, borderRadius: 8, background: "var(--ink)" }}>
-                  {d.info.name.slice(0, 1)}
-                </span>
+                <span className="wallet-letter">{d.info.name.slice(0, 1)}</span>
               )}
-              <span style={{ flex: 1 }}>
-                <strong style={{ display: "block", fontSize: 14 }}>{d.info.name}</strong>
-                {d.info.rdns === "com.okex.wallet" && <span className="xsmall gold">Recommended on X Layer</span>}
-              </span>
-              {w.connecting && <span className="spin" />}
+              <span>{d.info.name}</span>
             </button>
           ))}
+          {w.error && <p className="wallet-error">{w.error}</p>}
         </div>
-        {w.error && <div className="notice notice-neg">{w.error}</div>}
-      </div>
+      )}
     </div>
   );
 }
