@@ -14,6 +14,7 @@ import { useBaskets } from "@/lib/hooks";
 import styles from "./Home.module.css";
 
 const EXPLORE_ID = "explore-baskets";
+const DOCS_URL = "https://docs.darwin.market/xlayer";
 /** How many community baskets the home shows before "See all". */
 const COMMUNITY_ON_HOME = 2;
 
@@ -47,9 +48,9 @@ export function Home() {
             >
               Explore baskets
             </button>
-            <Link href="/studio" className={`btn btn-l ${styles.secondary}`}>
-              Design your strategy
-            </Link>
+            <a href={DOCS_URL} className={`btn btn-l ${styles.secondary}`} target="_blank" rel="noreferrer">
+              Documentation
+            </a>
           </div>
         </div>
         <div className={styles.slot}>
