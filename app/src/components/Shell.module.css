@@ -21,7 +21,6 @@
   font-size: 13px; font-weight: 500; color: #fdf8ed; background: rgba(20, 18, 16, 0.38); white-space: nowrap;
 }
 .net :global(.dot) { color: #f3c46b; }
-.chain { border-radius: 50%; }
 @media (max-width: 767px) {
   .header { padding: 12px 16px; }
   /* Below md the tab bar takes a full line of its own, its pills sharing it equally. */
