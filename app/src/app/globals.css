@@ -281,13 +281,7 @@ input[type="range"] { accent-color: var(--ink); width: 100%; }
 .check.ok { background: var(--pos); color: #fff; }
 .check.ko { background: var(--neg); color: #fff; }
 
-/* ---- modal ------------------------------------------------------------------------------------ */
-.overlay { position: fixed; inset: 0; background: rgba(21, 19, 15, 0.45); backdrop-filter: blur(3px); z-index: 100; display: flex; align-items: center; justify-content: center; padding: 16px; animation: fade 0.15s; }
-.modal { background: var(--paper); border-radius: 20px; width: 100%; max-width: 420px; padding: 22px; box-shadow: 0 30px 80px rgba(0,0,0,0.25); }
 @keyframes fade { from { opacity: 0; } to { opacity: 1; } }
-.wallet-row { display: flex; align-items: center; gap: 12px; width: 100%; padding: 12px; border-radius: var(--r-l); border: 1px solid var(--rule); background: var(--card); text-align: left; transition: border-color 0.12s, background 0.12s; }
-.wallet-row:hover { border-color: var(--rule-hover); background: var(--card-2); }
-.wallet-row img { width: 28px; height: 28px; border-radius: 8px; }
 
 /* ---- spinner ---------------------------------------------------------------------------------- */
 .spin { width: 14px; height: 14px; border-radius: 999px; border: 2px solid currentColor; border-right-color: transparent; animation: rot 0.7s linear infinite; display: inline-block; flex: none; }
@@ -331,3 +325,28 @@ input[type="range"] { accent-color: var(--ink); width: 100%; }
 
 /* Boxes sit on the linen panel with a faint warm shadow. */
 .card, .stats { box-shadow: var(--shadow-box); }
+
+/* ---- wallet menu: opens under the button that asked for it ---------------------------------- */
+.wallet-anchor { position: relative; display: inline-block; }
+.wallet-anchor-block { display: block; }
+.wallet-anchor-block > button { width: 100%; }
+.wallet-menu {
+  position: absolute; right: 0; top: calc(100% + 8px); z-index: 120; min-width: 240px;
+  display: grid; gap: 2px; padding: 8px;
+  background: var(--card); border: 1px solid var(--rule); border-radius: 16px;
+  box-shadow: 0 16px 40px rgba(60, 45, 20, 0.16), var(--shadow-box);
+  animation: fade 0.12s;
+}
+.wallet-anchor-block .wallet-menu { left: 0; }
+.wallet-item {
+  display: flex; align-items: center; gap: 12px; width: 100%; padding: 10px 12px; border-radius: 10px;
+  color: var(--ink); font-size: 15px; font-weight: 500; text-align: left; text-decoration: none;
+  transition: background 0.12s;
+}
+.wallet-item:hover, .wallet-item:focus-visible { background: var(--card-2); outline: none; }
+.wallet-item:disabled { opacity: 0.6; }
+.wallet-item img, .wallet-letter { width: 28px; height: 28px; border-radius: 8px; flex: none; }
+.wallet-letter { display: grid; place-items: center; background: var(--ink); color: var(--card); font-size: 13px; }
+.wallet-item span { flex: 1; }
+.wallet-item small { color: var(--ink-3); font-size: 12px; }
+.wallet-error { margin: 4px 6px 2px; color: var(--neg, #b42318); font-size: 12.5px; line-height: 1.4; }
