@@ -2,8 +2,9 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
+import { asset } from "@/lib/basePath";
 import { LogoFull } from "./Logo";
-import { WalletButton, WalletPicker } from "./Wallet";
+import { WalletButton } from "./Wallet";
 import { DEPLOYMENT, IS_LOCAL, RPC_URL, explorerAddress } from "@/lib/deployment";
 import { short } from "@/lib/format";
 import styles from "./Shell.module.css";
@@ -32,15 +33,19 @@ export function Header() {
           ))}
         </nav>
         <div className={styles.right}>
-          {IS_LOCAL && (
+          {IS_LOCAL ? (
             <span className={styles.net} title={`Reading ${RPC_URL}`}>
               <span className="dot" /> Local fork
+            </span>
+          ) : (
+            <span className={styles.net} title="X Layer mainnet, chain 196">
+              {/* eslint-disable-next-line @next/next/no-img-element -- static logo */}
+              <img src={asset("/logos/OKB.png")} alt="" width={20} height={20} className={styles.chain} /> X Layer
             </span>
           )}
           <WalletButton />
         </div>
       </div>
-      <WalletPicker />
     </header>
   );
 }

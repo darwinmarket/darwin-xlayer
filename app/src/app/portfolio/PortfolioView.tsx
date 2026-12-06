@@ -9,6 +9,7 @@ import { useBalances, useBaskets } from "@/lib/hooks";
 import { recentTrades } from "@/lib/trade";
 import { useQuery } from "@/lib/useQuery";
 import { useWallet } from "@/lib/wallet";
+import { ConnectButton } from "@/components/Wallet";
 
 export function PortfolioView() {
   return (
@@ -35,9 +36,9 @@ function Inner() {
         <p className="muted" style={{ marginTop: 10 }}>
           Your baskets, their value at Chainlink prices, and every trade with its circuit proof.
         </p>
-        <button className="nav-connect" onClick={() => w.setPickerOpen(true)} style={{ marginTop: 22, height: 44, padding: "0 24px", fontSize: 15 }}>
-          Connect wallet
-        </button>
+        <div style={{ marginTop: 22 }}>
+          <ConnectButton style={{ height: 44, padding: "0 24px", fontSize: 15 }} />
+        </div>
       </div>
     );
   if (q.error) return <ErrorBox error={q.error} retry={q.refresh} />;
