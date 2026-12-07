@@ -9,7 +9,10 @@ ERC-20, sell it back in one signature. Darwin is already live on Miden mainnet w
 user wallets; this repository is its port to X Layer for the **X Layer TapeOut Accelerate**
 hackathon.
 
-**Live app: [app.darwin.market/xlayer](https://app.darwin.market/xlayer)** · **Documentation: [docs.darwin.market/xlayer](https://docs.darwin.market/xlayer).** Every basket trades 24/7, stocks
+**Live app: [app.darwin.market/xlayer](https://app.darwin.market/xlayer)** · **Documentation: [docs.darwin.market/xlayer](https://docs.darwin.market/xlayer).** The same app is also
+**hosted on chain with TapeOut DeWEB**, in the container of our trade-policy circuit:
+[1-2-466.tapekit.org](https://1-2-466.tapekit.org/) (`tape://1.2.466.tape`), built and uploaded by
+[scripts/deweb-build.sh](scripts/deweb-build.sh) and [scripts/deweb-publish.mjs](scripts/deweb-publish.mjs). Every basket trades 24/7, stocks
 included: on weekdays they are priced by Chainlink, on weekends by their own Uniswap pool
 ([below](#stocks-on-weekends)).
 
